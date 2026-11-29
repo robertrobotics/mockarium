@@ -56,11 +56,11 @@
                         <TextBlock Text="To email" Style="{StaticResource FieldLabel}"/>
                         <TextBox Text="{Binding ToEmail, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="To email"/>
                         <TextBlock Text="Subject" Style="{StaticResource FieldLabel}"/>
-                        <TextBox Text="{Binding Subject, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Message subject"/>
+                        <TextBox x:Name="MessageSubjectInput" Text="{Binding Subject, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Message subject"/>
                         <TextBlock Text="Message" Style="{StaticResource FieldLabel}"/>
                         <TextBox Text="{Binding Body, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Message body" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120"/>
                         <TextBlock Text="Save to folder" Style="{StaticResource FieldLabel}"/>
-                        <ComboBox ItemsSource="{Binding Folders}" SelectedItem="{Binding EditFolder}" AutomationProperties.Name="Message folder"/>
+                        <ComboBox x:Name="MessageFolderSelector" ItemsSource="{Binding Folders}" SelectedItem="{Binding EditFolder}" AutomationProperties.Name="Message folder"/>
                         <Expander Header="Sender and delivery details" HorizontalContentAlignment="Stretch" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Text="From name" Style="{StaticResource FieldLabel}"/>

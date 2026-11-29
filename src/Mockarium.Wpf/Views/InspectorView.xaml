@@ -26,7 +26,18 @@
                     <DataTemplate>
                         <StackPanel>
                             <DockPanel>
-                                <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Foreground="{DynamicResource PositiveBrush}" FontSize="10" FontWeight="Bold"/>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" FontSize="10" FontWeight="Bold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Success}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource PositiveBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                                 <TextBlock Text="{Binding ToolName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                             </DockPanel>
                             <TextBlock Text="{Binding ServerName}" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,4,0,0"/>
@@ -40,9 +51,9 @@
                     <TextBlock Text="Execution details" Style="{StaticResource SectionTitle}"/>
                     <TextBlock Text="Select a call to inspect the actual input and output." Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,4"/>
                     <TextBlock Text="INPUT" Style="{StaticResource FieldLabel}"/>
-                    <TextBox Text="{Binding InputJson}" AutomationProperties.Name="Tool call input" FontFamily="Consolas" FontSize="12" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="140"/>
+                    <TextBox Text="{Binding InputJson, Mode=OneWay}" AutomationProperties.Name="Tool call input" FontFamily="Consolas" FontSize="12" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="140"/>
                     <TextBlock Text="OUTPUT" Style="{StaticResource FieldLabel}"/>
-                    <TextBox Text="{Binding OutputJson}" AutomationProperties.Name="Tool call output" FontFamily="Consolas" FontSize="12" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180"/>
+                    <TextBox Text="{Binding OutputJson, Mode=OneWay}" AutomationProperties.Name="Tool call output" FontFamily="Consolas" FontSize="12" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180"/>
                 </StackPanel>
             </Border>
         </Grid>

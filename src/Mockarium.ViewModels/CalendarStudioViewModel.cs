@@ -60,7 +60,14 @@ public sealed partial class CalendarStudioViewModel : StudioViewModel
     public ObservableCollection<CalendarPerson> People { get; } = [];
     public override StarterGuide Starter { get; } = new("Set the scene for a week",
         "Start with scheduled events, attendees and a simulated clock. No invitations leave this device.",
-        "Move an event on the week grid, or open Agenda and edit its start and end times by keyboard.");
+        "Move an event on the week grid, or open Agenda and edit its start and end times by keyboard.",
+        ["Sample events", "Attendees", "Simulated clock"]);
+    public override IReadOnlyList<string> SuggestedPrompts { get; } =
+    [
+        "What does my week look like? Point out any conflicts.",
+        "Find a 45-minute slot this week for a design review.",
+        "Move the vendor review to the afternoon and tell the attendees."
+    ];
     public ObservableCollection<CalendarEvent> Events { get; } = [];
     public IReadOnlyList<string> EventStatuses { get; } = ["confirmed", "cancelled"];
     private bool PersonHasChanges => _savedPersonForm is not null && _savedPersonForm != CurrentPersonForm();

@@ -449,6 +449,108 @@ public sealed class ViewModelTests
         Assert.Empty(shell.Error);
     }
 
+    [Fact]
+    public async Task GuidedSetupAdvancesFromStarterDataToAConnectedAgent()
+    {
+        var store = new MockariumStore(":memory:");
+        var runtime = new McpRuntime(store, NullLoggerFactory.Instance);
+        var platform = new TestPlatform();
+        await using var shell = new DesktopViewModel(store, runtime, platform, NullLoggerFactory.Instance);
+        shell.WorkspaceName = "Journey";
+        shell.CreateWorkspaceCommand.Execute(null);
+        var email = shell.Email;
+        Assert.True(email.ShowSetup);
+        Assert.Equal(0, email.SetupStep);
+        Assert.True(email.IsStepData);
+
+        email.CreateStarterCommand.Execute(null);
+        Assert.Equal(1, email.SetupStep);
+        Assert.Equal(["Starter data"], email.SetupSteps.Where(step => step.IsDone).Select(step => step.Title));
+
+        await email.ToggleServerCommand.ExecuteAsync(null);
+        Assert.Equal(2, email.SetupStep);
+        Assert.Contains("\"mockarium-email\"", email.ConnectionSnippet);
+        Assert.Contains(email.Endpoint, email.ConnectionSnippet);
+        email.SelectClientCommand.Execute(ConnectClient.All.Single(client => client.Id == "claude-code"));
+        Assert.Equal($"claude mcp add --transport http mockarium-email {email.Endpoint}", email.ConnectionSnippet);
+        Assert.Single(email.ClientChoices, choice => choice.IsSelected);
+
+        await email.CopyConfigurationCommand.ExecuteAsync(null);
+        Assert.Equal(email.ConnectionSnippet, platform.Clipboard);
+        Assert.Equal("Claude Code configuration copied.", shell.Notice);
+        Assert.True(email.SnippetCopied);
+
+        await using (var client = await Connect(email.Endpoint))
+            await client.CallToolAsync("send_email", new Dictionary<string, object?>
+            {
+                ["to"] = "casey@example.test", ["subject"] = "Hello", ["body"] = "First call"
+            });
+        Assert.Equal(3, email.SetupStep);
+        Assert.Equal("send_email", email.LastAgentTool);
+        Assert.Contains("send_email", email.AgentStatusText);
+        Assert.Equal("send_email", Assert.Single(shell.Overview.RecentCalls).Tool);
+        Assert.False(shell.Database.AgentConnected);
+
+        email.CloseSetupCommand.Execute(null);
+        Assert.False(email.ShowSetup);
+        email.OpenSetupCommand.Execute(null);
+        Assert.True(email.ShowSetup);
+    }
+
+    [Fact]
+    public async Task GuidedSetupNotifiesWhenWorkspaceDisappearsAndReturns()
+    {
+        var store = new MockariumStore(":memory:");
+        var runtime = new McpRuntime(store, NullLoggerFactory.Instance);
+        await using var shell = new DesktopViewModel(store, runtime, new TestPlatform(), NullLoggerFactory.Instance);
+        shell.WorkspaceName = "First";
+        await shell.CreateWorkspaceCommand.ExecuteAsync(null);
+        var email = shell.Email;
+        var visibilityChanges = new List<bool>();
+        email.PropertyChanged += (_, change) =>
+        {
+            if (change.PropertyName == nameof(StudioViewModel.ShowSetup))
+                visibilityChanges.Add(email.ShowSetup);
+        };
+
+        await shell.DeleteWorkspaceCommand.ExecuteAsync(null);
+        Assert.False(email.ShowSetup);
+        Assert.Contains(false, visibilityChanges);
+
+        visibilityChanges.Clear();
+        shell.WorkspaceName = "Second";
+        await shell.CreateWorkspaceCommand.ExecuteAsync(null);
+        Assert.True(email.ShowSetup);
+        Assert.Contains(true, visibilityChanges);
+    }
+
+    [Fact]
+    public async Task LaunchAllStartsEveryStudioAndStopAllStopsThem()
+    {
+        var store = new MockariumStore(":memory:");
+        var runtime = new McpRuntime(store, NullLoggerFactory.Instance);
+        await using var shell = new DesktopViewModel(store, runtime, new TestPlatform(), NullLoggerFactory.Instance);
+        await shell.Overview.LaunchAllCommand.ExecuteAsync(null);
+        Assert.Equal("Create a workspace first.", shell.Error);
+        shell.DismissErrorCommand.Execute(null);
+
+        shell.WorkspaceName = "Launch pad";
+        shell.CreateWorkspaceCommand.Execute(null);
+        Assert.Equal("Everything is quiet", shell.Overview.Headline);
+        await shell.Overview.LaunchAllCommand.ExecuteAsync(null);
+        Assert.Empty(shell.Error);
+        Assert.Equal(3, shell.Overview.RunningCount);
+        Assert.Equal(1, shell.Overview.GaugeValue);
+        Assert.True(shell.Overview.AllRunning);
+        Assert.Equal("All studios online", shell.Overview.Headline);
+        Assert.All(shell.Overview.Studios, studio => Assert.True(studio.IsConfigured && studio.IsRunning));
+
+        await shell.Overview.StopAllCommand.ExecuteAsync(null);
+        Assert.Equal(0, shell.Overview.RunningCount);
+        Assert.False(shell.Overview.AnyRunning);
+        Assert.Equal(0, shell.Overview.GaugeValue);
+    }
+
     private static Task<McpClient> Connect(string endpoint) =>
         McpClient.CreateAsync(new HttpClientTransport(new HttpClientTransportOptions
         {

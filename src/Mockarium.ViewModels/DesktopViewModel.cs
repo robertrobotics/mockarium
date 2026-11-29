@@ -331,6 +331,7 @@ public sealed partial class DesktopViewModel : ObservableObject, IAsyncDisposabl
             try
             {
                 Inspector.Capture(entry);
+                foreach (var studio in Overview.Studios) studio.NoteAgentCall(entry);
                 if (!entry.Success) return;
                 Email.OnAgentExecution(entry);
                 Database.OnAgentExecution(entry);
@@ -350,24 +351,5 @@ public sealed partial class DesktopViewModel : ObservableObject, IAsyncDisposabl
         _disposed = true;
         _runtime.ExecutionCaptured -= OnExecutionCaptured;
         _store.Dispose();
-    }
-}
-
-public sealed class OverviewViewModel : ObservableObject
-{
-    public DesktopViewModel Shell { get; }
-    public IReadOnlyList<StudioViewModel> Studios { get; }
-    public int RunningCount => Studios.Count(studio => studio.IsRunning);
-
-    public OverviewViewModel(DesktopViewModel shell, IReadOnlyList<StudioViewModel> studios)
-    {
-        Shell = shell;
-        Studios = studios;
-        foreach (var studio in Studios)
-            studio.PropertyChanged += (_, change) =>
-            {
-                if (change.PropertyName == nameof(StudioViewModel.IsRunning))
-                    OnPropertyChanged(nameof(RunningCount));
-            };
     }
 }

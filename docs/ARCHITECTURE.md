@@ -62,9 +62,34 @@ could be lost.
 
 Both clients use the same studio view models and provide a visual week planner;
 keyboard-accessible agenda controls remain available for calendar editing.
-`StudioPalette` defines the shared day/night color pairs. Views use dynamic
-brush resources; the custom-drawn week planner also resolves those colors
-when rendering. The clients switch their native Fluent theme in place rather
+
+### Design system
+
+`StudioPalette` defines the shared day/night values: semantic brush pairs
+(`CanvasBrush`, `SurfaceBrush`, `InkBrush`, `AccentBrush`, …) and the aurora
+gradients (`BackdropBrush`, `AccentGradientBrush`, the per-studio gradients and
+two glow gradients). It lives in the view-model layer as plain `#AARRGGBB`
+strings. Each client builds brush resources from it and changes the active
+resources when the appearance changes; the WPF brushes are frozen. Views use
+dynamic resources, and the custom-drawn week planner and gauge use palette
+brushes too.
+
+Each client owns styles and controls on top of those brushes, including buttons,
+surfaces and a server-status gauge. The Avalonia component library also provides
+icons, chips, tabs and animated indicators. Motion is disabled by the Reduce
+motion preference; WPF also checks the Windows animation setting. In Avalonia
+12, a custom animator handles `ITransform` keyframes on `RenderTransform`.
+
+### Guided setup
+
+`StudioViewModel` exposes the setup journey as state rather than view logic:
+`SetupStep` (0–3) is derived from whether starter data exists, whether the server
+is running and whether an agent has called a tool. `SetupSteps` feeds a
+three-milestone track, followed by a connected confirmation. `ConnectClient`
+generates the copy-ready configuration for the selected MCP client from the
+live endpoint. Both clients bind to the same state and commands.
+
+The clients switch their native Fluent theme in place rather
 than re-creating the workspace. The appearance preference and reduced-motion
 preference are stored independently in SQLite.
 Editor fields, lists, and ambiguous actions expose accessible names in both

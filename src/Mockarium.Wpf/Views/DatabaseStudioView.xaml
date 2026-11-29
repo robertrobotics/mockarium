@@ -59,7 +59,8 @@
             <TabItem Header="Model designer">
                 <Grid Margin="12" Style="{StaticResource PanelEntrance}">
                     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="1.35*"/></Grid.ColumnDefinitions>
-                    <StackPanel Margin="0,0,12,0">
+                    <Border Style="{StaticResource Card}" Margin="0,0,12,0" VerticalAlignment="Top">
+                    <StackPanel>
                         <TextBlock Text="Tables" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
                         <ListBox ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedTable}" AutomationProperties.Name="Model tables" DisplayMemberPath="Label" MinHeight="220"/>
                         <UniformGrid Columns="2" Margin="0,8,0,0">
@@ -71,7 +72,9 @@
                         <TextBlock Text="Table name" Style="{StaticResource FieldLabel}"/>
                         <TextBox Text="{Binding SelectedTable.Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Table name"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="0,0,12,0" VerticalAlignment="Top">
+                    <StackPanel>
                         <TextBlock Text="Fields" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
                         <ListBox ItemsSource="{Binding SelectedTable.Fields}" SelectedItem="{Binding SelectedField}" AutomationProperties.Name="Table fields" DisplayMemberPath="Label" MinHeight="220"/>
                         <UniformGrid Columns="2" Margin="0,8,0,0">
@@ -79,7 +82,9 @@
                             <Button Content="Remove" Command="{Binding RemoveFieldCommand}" AutomationProperties.Name="Remove field" Style="{StaticResource DangerButton}"/>
                         </UniformGrid>
                     </StackPanel>
-                    <StackPanel Grid.Column="2">
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
+                    <StackPanel>
                         <TextBlock Text="Field details" Style="{StaticResource SectionTitle}"/>
                         <TextBlock Text="The label appears in the editor. The name is the key your agent uses." Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0"/>
                         <TextBlock Text="Label" Style="{StaticResource FieldLabel}"/>
@@ -95,6 +100,7 @@
                                 HorizontalAlignment="Left" Margin="0,18,0,0"/>
                         <TextBlock Text="Save model changes before starting or stopping the server." Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,0"/>
                     </StackPanel>
+                    </Border>
                 </Grid>
             </TabItem>
         </TabControl>

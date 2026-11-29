@@ -4,25 +4,27 @@
              xmlns:views="using:Mockarium.Desktop.Views"
              xmlns:vm="using:Mockarium.ViewModels"
              xmlns:core="using:Mockarium.Core"
+             xmlns:c="using:Mockarium.Desktop.Controls"
              x:DataType="vm:CalendarStudioViewModel">
     <StackPanel>
-        <views:StudioHeader/>
+        <views:StudioHeader Margin="0,0,0,14"/>
         <TabControl Classes="studio-tabs" IsVisible="{Binding IsConfigured}" SelectedIndex="{Binding SelectedCalendarTabIndex}">
             <TabItem Header="Week">
                 <Border Classes="card" Margin="0,10" Padding="0">
                     <StackPanel>
                         <DockPanel Margin="18,14,18,10">
-                            <Button DockPanel.Dock="Right" Content="+ New event" Command="{Binding NewEventFromWeekCommand}"
-                                    Classes="primary" Padding="12,7"/>
+                            <Button DockPanel.Dock="Right" Command="{Binding NewEventFromWeekCommand}" Classes="primary" Padding="14,7" MinHeight="36" AutomationProperties.Name="New event">
+                                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Data="{DynamicResource IconPlus}" Width="15" Height="15" Thickness="2.4"/><TextBlock Text="New event"/></StackPanel>
+                            </Button>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Button Content="‹" Command="{Binding PreviousWeekCommand}" ToolTip.Tip="Previous week"
-                                        AutomationProperties.Name="Previous week" Padding="11,5" Margin="0,0,6,0"/>
-                                <Button Content="This week" Command="{Binding ThisWeekCommand}" Padding="10,5" Margin="0,0,6,0"/>
-                                <Button Content="›" Command="{Binding NextWeekCommand}" ToolTip.Tip="Next week"
-                                        AutomationProperties.Name="Next week" Padding="11,5" Margin="0,0,16,0"/>
+                                <Button Classes="soft icon" Command="{Binding PreviousWeekCommand}" ToolTip.Tip="Previous week" Width="34" Height="34" MinWidth="34" MinHeight="34"
+                                        AutomationProperties.Name="Previous week" Margin="0,0,6,0"><c:Icon Data="{DynamicResource IconChevronDown}" Width="14" Height="14" RenderTransform="rotate(90deg)"/></Button>
+                                <Button Content="This week" Classes="soft" Command="{Binding ThisWeekCommand}" Padding="12,5" MinHeight="34" Margin="0,0,6,0"/>
+                                <Button Classes="soft icon" Command="{Binding NextWeekCommand}" ToolTip.Tip="Next week" Width="34" Height="34" MinWidth="34" MinHeight="34"
+                                        AutomationProperties.Name="Next week" Margin="0,0,16,0"><c:Icon Data="{DynamicResource IconChevronDown}" Width="14" Height="14" RenderTransform="rotate(-90deg)"/></Button>
                             </StackPanel>
                             <StackPanel>
-                                <TextBlock Text="WEEK PLANNER" Foreground="{DynamicResource WarmBrush}" FontSize="10" FontWeight="Bold"/>
+                                <TextBlock Text="WEEK PLANNER" Classes="eyebrow accent"/>
                                 <TextBlock Text="{Binding WeekLabel}" FontWeight="SemiBold" FontSize="21" Margin="0,3,8,0"/>
                             </StackPanel>
                         </DockPanel>
@@ -58,7 +60,9 @@
                 <Grid Margin="0,10" ColumnDefinitions="*,1.5*">
                     <Border Classes="card" VerticalAlignment="Top" Margin="0,0,12,0"><StackPanel>
                         <DockPanel Margin="0,0,0,10">
-                            <Button DockPanel.Dock="Right" Content="New event" Command="{Binding NewEventCommand}" Padding="8,4"/>
+                            <Button DockPanel.Dock="Right" Classes="soft" Command="{Binding NewEventCommand}" Padding="12,5" MinHeight="32" AutomationProperties.Name="New event">
+                                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Data="{DynamicResource IconPlus}" Width="14" Height="14" Thickness="2.4"/><TextBlock Text="New event"/></StackPanel>
+                            </Button>
                             <TextBlock Text="Events" Classes="section-title"/>
                         </DockPanel>
                         <ListBox ItemsSource="{Binding Events}" SelectedItem="{Binding SelectedEvent}" AutomationProperties.Name="Calendar events" MinHeight="350" MaxHeight="570">
@@ -72,10 +76,10 @@
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
-                        <Button Content="Refresh calendar" Command="{Binding RefreshCommand}" HorizontalAlignment="Stretch" Margin="0,10,0,0"/>
+                        <Button Content="Refresh calendar" Classes="soft" Command="{Binding RefreshCommand}" HorizontalAlignment="Stretch" Margin="0,10,0,0"/>
                     </StackPanel></Border>
                     <Border Grid.Column="1" Classes="card" VerticalAlignment="Top"><StackPanel>
-                        <TextBlock Text="EVENT EDITOR" Foreground="{DynamicResource WarmBrush}" FontSize="10" FontWeight="Bold"/>
+                        <TextBlock Text="EVENT EDITOR" Classes="eyebrow accent"/>
                         <TextBlock Text="Schedule an event" Classes="section-title" FontSize="21" Margin="0,5,0,0"/>
                         <TextBlock Text="Date-times use ISO 8601 with an offset, for example 2025-03-10T13:00:00Z."
                                    Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,4"/>
@@ -109,7 +113,7 @@
                 </Grid>
             </TabItem>
             <TabItem Header="Calendar setup">
-                <Border Classes="card" Margin="12" MaxWidth="600" HorizontalAlignment="Left">
+                <Border Classes="card" Margin="0,10" MaxWidth="600" HorizontalAlignment="Left">
                     <StackPanel>
                         <TextBlock Text="Owner and simulated clock" Classes="section-title"/>
                         <TextBlock Text="Agents use this clock and these working hours when finding availability." Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,8"/>
@@ -130,17 +134,19 @@
                 </Border>
             </TabItem>
             <TabItem Header="People">
-                <Grid Margin="12" ColumnDefinitions="260,*">
-                    <StackPanel Margin="0,0,14,0">
+                <Grid Margin="0,10" ColumnDefinitions="260,*">
+                    <Border Classes="card" Margin="0,0,14,0" VerticalAlignment="Top"><StackPanel>
                         <DockPanel Margin="0,0,0,10">
-                            <Button DockPanel.Dock="Right" Content="New person" Command="{Binding NewPersonCommand}" Padding="8,4"/>
+                            <Button DockPanel.Dock="Right" Classes="soft" Command="{Binding NewPersonCommand}" Padding="12,5" MinHeight="32" AutomationProperties.Name="New person">
+                                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Data="{DynamicResource IconPlus}" Width="14" Height="14" Thickness="2.4"/><TextBlock Text="New"/></StackPanel>
+                            </Button>
                             <TextBlock Text="People" Classes="section-title"/>
                         </DockPanel>
                         <ListBox ItemsSource="{Binding People}" SelectedItem="{Binding SelectedPerson}" AutomationProperties.Name="Calendar people" MinHeight="260">
                             <ListBox.ItemTemplate><DataTemplate x:DataType="core:CalendarPerson"><TextBlock Text="{Binding Name}"/></DataTemplate></ListBox.ItemTemplate>
                         </ListBox>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1">
+                    </StackPanel></Border>
+                    <Border Grid.Column="1" Classes="card" VerticalAlignment="Top"><StackPanel>
                         <TextBlock Text="Person details" Classes="section-title"/>
                         <TextBlock Text="Name" Classes="field-label"/><TextBox Text="{Binding PersonName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Person name"/>
                         <TextBlock Text="Email" Classes="field-label"/><TextBox Text="{Binding PersonEmail, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Person email"/>
@@ -154,7 +160,7 @@
                             <Button Content="Save person" Command="{Binding SavePersonCommand}" Classes="primary" Margin="0,0,8,0"/>
                             <Button Content="Delete" Command="{Binding DeletePersonCommand}" AutomationProperties.Name="Delete person" Classes="danger"/>
                         </StackPanel>
-                    </StackPanel>
+                    </StackPanel></Border>
                 </Grid>
             </TabItem>
         </TabControl>

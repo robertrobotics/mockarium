@@ -4,6 +4,15 @@ All notable changes to this project will be documented here.
 
 ## Unreleased
 
+- Redesign both clients with a shared aurora palette: a dark-purple/pink night
+  theme, a soft day theme, gradient actions and motion-aware transitions.
+- Add reusable styles and controls for the redesigned clients, including
+  buttons, cards and a server-status gauge.
+- Add a guided four-step setup journey to every studio: starter data, start
+  server, connect an agent with copy-ready VS Code, Cursor and Claude Code
+  configuration, and confirmation once the agent makes its first call.
+- Add Launch all / Stop all, a running-servers gauge, recent agent calls and tips
+  to the overview.
 - Redesign workspace switching, the appearance control, and all three studio
   editors. Add searchable workspace selection, offline starter guides,
   motion-aware transitions and status feedback that doesn't move the editor.

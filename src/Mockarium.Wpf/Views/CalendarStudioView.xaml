@@ -45,7 +45,7 @@
                             </ItemsControl>
                         </Grid>
                         <ScrollViewer x:Name="WeekScroll" Height="520" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                            <views:WeekPlannerControl Blocks="{Binding WeekBlocks}" Height="1248"
+                            <views:WeekPlannerControl x:Name="WeekPlanner" Blocks="{Binding WeekBlocks}" Height="1248"
                                                       AutomationProperties.Name="Weekly calendar. Use Agenda to edit events with the keyboard."/>
                         </ScrollViewer>
                         <TextBlock Text="Drag an event to move it or drag its lower edge to resize. For exact times or keyboard editing, use Agenda." Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="18,12"/>
@@ -133,14 +133,17 @@
             <TabItem Header="People">
                 <Grid Margin="12">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="260"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <StackPanel Margin="0,0,14,0">
+                    <Border Style="{StaticResource Card}" Margin="0,0,14,0" VerticalAlignment="Top">
+                    <StackPanel>
                         <DockPanel Margin="0,0,0,10">
                             <Button DockPanel.Dock="Right" Content="New person" Command="{Binding NewPersonCommand}" Padding="8,4"/>
                             <TextBlock Text="People" Style="{StaticResource SectionTitle}"/>
                         </DockPanel>
                         <ListBox ItemsSource="{Binding People}" SelectedItem="{Binding SelectedPerson}" AutomationProperties.Name="Calendar people" DisplayMemberPath="Name" MinHeight="260"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1">
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" VerticalAlignment="Top">
+                    <StackPanel>
                         <TextBlock Text="Person details" Style="{StaticResource SectionTitle}"/>
                         <TextBlock Text="Name" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding PersonName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Person name"/>
                         <TextBlock Text="Email" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding PersonEmail, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Person email"/>
@@ -156,6 +159,7 @@
                             <Button Content="Delete" Command="{Binding DeletePersonCommand}" AutomationProperties.Name="Delete person" Style="{StaticResource DangerButton}"/>
                         </StackPanel>
                     </StackPanel>
+                    </Border>
                 </Grid>
             </TabItem>
         </TabControl>

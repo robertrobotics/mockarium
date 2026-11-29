@@ -2,94 +2,167 @@
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Mockarium.ViewModels"
+             xmlns:c="using:Mockarium.Desktop.Controls"
              x:DataType="vm:OverviewViewModel">
-    <StackPanel>
-        <Grid ColumnDefinitions="1.55*,*" Margin="0,0,0,26">
-        <Border CornerRadius="20" Padding="24" Margin="0,0,14,0">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                    <GradientStop Color="#113D3F" Offset="0"/>
-                    <GradientStop Color="#14584B" Offset="0.64"/>
-                    <GradientStop Color="#216652" Offset="1"/>
-                </LinearGradientBrush>
-            </Border.Background>
-            <Grid ColumnDefinitions="*,110">
-                <StackPanel>
-                    <TextBlock Text="FIELD GUIDE   /   SIMULATION LAB" Foreground="#CFF59F" FontSize="10" FontWeight="Bold"/>
-                    <TextBlock Text="The agent&#x0a;workbench." Foreground="#F4FFE9" FontSize="36" FontWeight="Bold" Margin="0,12,0,8"/>
-                    <TextBlock Text="Give your agent a mailbox, a database, and a week to plan. Inspect every call without touching a real service."
-                               Foreground="#D6ECE2" FontSize="14" MaxWidth="420" HorizontalAlignment="Left"/>
+    <StackPanel Spacing="22">
+        <Border Classes="glass" Padding="34,30" CornerRadius="32" IsVisible="{Binding Shell.HasWorkspace}">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Shell.SelectedWorkspace.Name, StringFormat='WORKSPACE  ·  {0}'}" Classes="eyebrow accent" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Headline}" Classes="display" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding HeadlineHint}" Classes="muted" FontSize="14" TextWrapping="Wrap" MaxWidth="470" HorizontalAlignment="Left"/>
+                    <WrapPanel Margin="0,10,0,0">
+                        <Button x:Name="LaunchAllButton" Classes="primary" Command="{Binding LaunchAllCommand}" AutomationProperties.Name="Launch all studios" Margin="0,0,10,8">
+                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                <c:Icon Data="{DynamicResource IconZap}" Width="17" Height="17" IsFilled="True"/>
+                                <TextBlock Text="Launch all studios"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="StopAllButton" Classes="soft" Command="{Binding StopAllCommand}" IsEnabled="{Binding AnyRunning}" AutomationProperties.Name="Stop all studios" Margin="0,0,10,8">
+                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                <c:Icon Data="{DynamicResource IconStop}" Width="15" Height="15" IsFilled="True"/>
+                                <TextBlock Text="Stop all"/>
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
                 </StackPanel>
-                <Viewbox Grid.Column="1" VerticalAlignment="Center" IsHitTestVisible="False"><Canvas Width="180" Height="150">
-                    <Path Data="M8,94 L90,51 172,94 90,139 Z" Fill="#403D72" Stroke="#8A84C9" StrokeThickness="1"/>
-                    <Path Data="M8,71 L90,28 172,71 90,116 Z" Fill="#57508C" Stroke="#AAA2FA" StrokeThickness="1"/>
-                    <Path Data="M8,48 L90,5 172,48 90,93 Z" Fill="#766DB8" Stroke="#D7D1FF" StrokeThickness="2"/>
-                    <Path Data="M35,48 L90,19 145,48 90,78 Z M63,34 L117,63 M63,63 L117,34" Stroke="#AFA6E8" StrokeThickness="1"/>
-                    <Path Data="M90,94 V138 M8,72 V95 M172,72 V95" Stroke="#AEA7EB" StrokeThickness="1" StrokeDashArray="2,3"/>
-                    <Ellipse Canvas.Left="85" Canvas.Top="43" Width="10" Height="10" Fill="#ADF0D9"/>
-                </Canvas></Viewbox>
+                <Grid Grid.Column="1" Width="176" Height="176" Margin="24,0,0,0">
+                    <c:ArcGauge Value="{Binding GaugeValue}" Thickness="15" ValueBrush="{DynamicResource AccentGradientBrush}" TrackBrush="{DynamicResource BorderBrush}"/>
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                        <TextBlock Text="{Binding RunningCount}" FontSize="44" FontWeight="Bold" LineHeight="48" HorizontalAlignment="Center" Foreground="{DynamicResource InkBrush}"/>
+                        <TextBlock Text="{Binding StudioCount, StringFormat='of {0} online'}" Classes="hint" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
             </Grid>
         </Border>
-        <Border Grid.Column="1" x:Name="OnboardingPanel" Classes="card" CornerRadius="20" Background="{DynamicResource AccentSoftBrush}"
-                IsVisible="{Binding !Shell.HasWorkspace}">
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="GET STARTED" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,8"/>
-                <TextBlock Text="Create your first workspace" Classes="section-title"/>
-                <TextBlock Text="Each workspace keeps its mock data and call history separate." Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,12"/>
+
+        <Grid ColumnDefinitions="1.5*,*" IsVisible="{Binding !Shell.HasWorkspace}" x:Name="OnboardingPanel">
+            <StackPanel Spacing="12" VerticalAlignment="Center" Margin="6,0,30,0">
+                <TextBlock Text="WELCOME TO MOCKARIUM" Classes="eyebrow accent"/>
+                <TextBlock Text="The agent&#x0a;test bench." Classes="display" FontSize="42" LineHeight="48"/>
+                <TextBlock Text="Give your agent a mailbox, a database and a calendar. Inspect every call without touching a real service."
+                           Classes="muted" FontSize="14.5" TextWrapping="Wrap" MaxWidth="460" HorizontalAlignment="Left"/>
+            </StackPanel>
+            <Border Grid.Column="1" Classes="glass" Padding="26" CornerRadius="28">
+                <StackPanel Spacing="12">
+                    <Border Classes="studio-tile small"><c:Icon Data="{DynamicResource IconLayers}"/></Border>
+                    <TextBlock Text="Create your first workspace" Classes="section-title" FontSize="19" TextWrapping="Wrap"/>
+                    <TextBlock Text="Each workspace keeps its mock data and call history separate." Classes="muted" TextWrapping="Wrap"/>
                     <TextBox x:Name="FirstWorkspaceName" MaxLength="80" PlaceholderText="Workspace name"
                              AutomationProperties.Name="Workspace name" Text="{Binding Shell.WorkspaceName, UpdateSourceTrigger=PropertyChanged}">
                         <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding Shell.CreateWorkspaceCommand}"/></TextBox.KeyBindings>
                     </TextBox>
-                    <Button x:Name="FirstWorkspaceCreate" Content="Create workspace" Classes="primary" Margin="0,8,0,0"
-                            Command="{Binding Shell.CreateWorkspaceCommand}"/>
-            </StackPanel>
-        </Border>
-        <Border Grid.Column="1" Classes="card" CornerRadius="20" Background="{DynamicResource AccentSoftBrush}" IsVisible="{Binding Shell.HasWorkspace}">
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="WORKSPACE PULSE" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" FontSize="10"/>
-                <TextBlock Text="{Binding Shell.SelectedWorkspace.Name}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource InkBrush}" FontSize="21" FontWeight="SemiBold" Margin="0,6,0,12"/>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{Binding RunningCount}" FontSize="38" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
-                    <TextBlock Text="of 3 servers online" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="{DynamicResource MutedBrush}"/>
+                    <Button x:Name="FirstWorkspaceCreate" Classes="primary" HorizontalAlignment="Stretch" Command="{Binding Shell.CreateWorkspaceCommand}" AutomationProperties.Name="Create workspace">
+                        <StackPanel Orientation="Horizontal" Spacing="9">
+                            <c:Icon Data="{DynamicResource IconPlus}" Width="16" Height="16" Thickness="2.4"/>
+                            <TextBlock Text="Create workspace"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
-                <Button Content="Open Live Inspector" Command="{Binding Shell.NavigateCommand}" CommandParameter="inspector" Margin="0,12,0,0"/>
-            </StackPanel>
-        </Border>
+            </Border>
         </Grid>
-        <DockPanel Margin="0,0,0,14">
-            <TextBlock DockPanel.Dock="Right" Text="LOCAL MOCK SERVICES" Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold" VerticalAlignment="Center"/>
-            <TextBlock Text="Studio collection" Classes="section-title" FontSize="22"/>
+
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="LOCAL MOCK SERVICES" Classes="eyebrow" VerticalAlignment="Center"/>
+            <TextBlock Text="Your studios" Classes="section-title" FontSize="21"/>
         </DockPanel>
-        <ItemsControl ItemsSource="{Binding Studios}">
+        <ItemsControl ItemsSource="{Binding Studios}" Margin="0,0,-14,0">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:StudioViewModel">
-                    <Border Classes="card studio-card" Margin="0,0,12,0">
-                        <StackPanel>
-                            <DockPanel Margin="0,0,0,18">
-                                <Border Classes="status-badge" Classes.live="{Binding IsRunning}" IsVisible="{Binding HasWorkspace}" DockPanel.Dock="Right" CornerRadius="10" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top">
-                                    <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold"/>
+                    <Border Classes="card studio-card" Margin="0,0,14,0" Padding="22">
+                        <StackPanel Spacing="4">
+                            <DockPanel Margin="0,0,0,14">
+                                <Border DockPanel.Dock="Right" Classes="chip" Classes.live="{Binding IsRunning}" IsVisible="{Binding HasWorkspace}" VerticalAlignment="Top" Padding="9,4">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <Border Classes="dot" Classes.live="{Binding IsRunning}" Width="6" Height="6" CornerRadius="3" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding StatusText}"/>
+                                    </StackPanel>
                                 </Border>
-                                <Border Classes="studio-icon" Tag="{Binding Type}" CornerRadius="9" Width="42" Height="42" HorizontalAlignment="Left">
-                                    <TextBlock Text="{Binding Symbol}" FontSize="22" FontWeight="Bold"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
+                                <Border Classes="studio-tile small" Tag="{Binding Type}" HorizontalAlignment="Left"><c:Icon/></Border>
                             </DockPanel>
-                            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="17"/>
-                            <TextBlock Text="{Binding Description}" Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,20" MinHeight="44"/>
-                            <Button Content="Open studio" AutomationProperties.Name="{Binding Title, StringFormat='Open {0}'}" Command="{Binding OpenCommand}" IsVisible="{Binding HasWorkspace}" Classes="primary" HorizontalAlignment="Stretch" Margin="0,0,0,7"/>
-                            <Button Content="{Binding ToggleText}" Command="{Binding ToggleServerCommand}" IsVisible="{Binding HasWorkspace}" HorizontalAlignment="Stretch"/>
+                            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="17" Foreground="{DynamicResource InkBrush}"/>
+                            <TextBlock Text="{Binding Description}" Classes="muted" TextWrapping="Wrap" MinHeight="58" Margin="0,2,0,10"/>
+                            <ItemsControl ItemsSource="{Binding SetupSteps}" IsVisible="{Binding HasWorkspace}" Margin="0,0,0,14">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SetupStepViewModel">
+                                        <Border Classes="step-track" Classes.done="{Binding IsDone}" Classes.current="{Binding IsCurrent}" Margin="0,0,4,0" ToolTip.Tip="{Binding Title}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Classes="primary" AutomationProperties.Name="{Binding Title, StringFormat='Open {0}'}" Command="{Binding OpenCommand}"
+                                    IsVisible="{Binding HasWorkspace}" HorizontalAlignment="Stretch" Margin="0,0,0,8">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="Open studio"/>
+                                    <c:Icon Data="{DynamicResource IconArrowRight}" Width="16" Height="16" Thickness="2.2"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="soft" Command="{Binding ToggleServerCommand}" IsVisible="{Binding HasWorkspace}" HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="{Binding Title, StringFormat='{}{0} server'}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <c:Icon Data="{DynamicResource IconPlay}" Width="13" Height="13" IsFilled="True" IsVisible="{Binding !IsRunning}"/>
+                                    <c:Icon Data="{DynamicResource IconStop}" Width="13" Height="13" IsFilled="True" IsVisible="{Binding IsRunning}"/>
+                                    <TextBlock Text="{Binding ToggleText}"/>
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                     </Border>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <Border Classes="card" Margin="0,24,14,0" Background="{DynamicResource SubtleBrush}">
-            <StackPanel>
-                <TextBlock Text="Connect your first agent" FontWeight="Bold" FontSize="14"/>
-                <TextBlock Text="Start a studio server, copy its configuration to your MCP client, then open Live Inspector to watch the requests and results."
-                           Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0"/>
-            </StackPanel>
-        </Border>
+
+        <Grid ColumnDefinitions="1.6*,*" Margin="0,4,0,0">
+            <Border Classes="card" Margin="0,0,14,0">
+                <StackPanel Spacing="10">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="soft" Padding="12,5" MinHeight="30" FontSize="12.5" Command="{Binding Shell.NavigateCommand}" CommandParameter="inspector"
+                                IsVisible="{Binding Shell.HasWorkspace}" AutomationProperties.Name="Open Live Inspector">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <TextBlock Text="Live Inspector"/>
+                                <c:Icon Data="{DynamicResource IconArrowRight}" Width="14" Height="14"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="Recent agent calls" Classes="section-title"/>
+                    </DockPanel>
+                    <StackPanel Spacing="6" IsVisible="{Binding !HasRecentCalls}" Margin="0,8,0,6">
+                        <TextBlock Text="No calls yet." FontWeight="SemiBold"/>
+                        <TextBlock Text="Start a studio, connect your agent and every tool call will show up here in real time." Classes="muted" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding RecentCalls}" IsVisible="{Binding HasRecentCalls}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ActivityItem">
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,5">
+                                    <Border Classes="dot" Classes.done="{Binding Success}" Classes.failed="{Binding !Success}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                                        <TextBlock Text="{Binding Tool}" Classes="mono nowrap" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <Border Classes="chip violet" Padding="8,2"><TextBlock Text="{Binding Server}" FontSize="10.5"/></Border>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{Binding Duration}" Classes="hint" Margin="12,0" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding When}" Classes="hint" VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Classes="card">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Good to know" Classes="section-title"/>
+                    <Grid ColumnDefinitions="Auto,*">
+                        <c:Icon Data="{DynamicResource IconShield}" Foreground="{DynamicResource PositiveBrush}" VerticalAlignment="Top" Margin="0,0,12,0"/>
+                        <TextBlock Grid.Column="1" Text="Everything runs locally. Your mock data never leaves this device." Classes="muted" TextWrapping="Wrap"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*">
+                        <c:Icon Data="{DynamicResource IconRefresh}" Foreground="{DynamicResource SecondaryBrush}" VerticalAlignment="Top" Margin="0,0,12,0"/>
+                        <TextBlock Grid.Column="1" Text="Restore a studio's starter data any time from Connection and tools." Classes="muted" TextWrapping="Wrap"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*">
+                        <c:Icon Data="{DynamicResource IconLayers}" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Top" Margin="0,0,12,0"/>
+                        <TextBlock Grid.Column="1" Text="Use one workspace per project to keep call history separate." Classes="muted" TextWrapping="Wrap"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
     </StackPanel>
 </UserControl>

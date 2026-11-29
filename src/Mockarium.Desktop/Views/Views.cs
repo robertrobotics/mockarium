@@ -6,6 +6,7 @@ namespace Mockarium.Desktop.Views;
 
 public partial class OverviewView : UserControl { public OverviewView() => InitializeComponent(); }
 public partial class StudioHeader : UserControl { public StudioHeader() => InitializeComponent(); }
+public partial class SetupJourney : UserControl { public SetupJourney() => InitializeComponent(); }
 public partial class EmailStudioView : UserControl { public EmailStudioView() => InitializeComponent(); }
 public partial class DatabaseStudioView : UserControl { public DatabaseStudioView() => InitializeComponent(); }
 public partial class CalendarStudioView : UserControl

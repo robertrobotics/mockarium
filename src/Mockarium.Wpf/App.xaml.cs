@@ -25,6 +25,31 @@ public partial class App : Application
             brush.Freeze();
             palette.Add(key, brush);
         }
+        foreach (var spec in StudioPalette.Gradients)
+        {
+            var colors = night ? spec.Night : spec.Day;
+            var stops = new GradientStopCollection();
+            for (var index = 0; index < colors.Length; index++)
+                stops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(colors[index]),
+                    colors.Length == 1 ? 0 : (double)index / (colors.Length - 1)));
+            GradientBrush brush = spec.Radial
+                ? new RadialGradientBrush
+                {
+                    Center = new Point(spec.X1, spec.Y1),
+                    GradientOrigin = new Point(spec.X1, spec.Y1),
+                    RadiusX = spec.X2,
+                    RadiusY = spec.X2,
+                    GradientStops = stops
+                }
+                : new LinearGradientBrush
+                {
+                    StartPoint = new Point(spec.X1, spec.Y1),
+                    EndPoint = new Point(spec.X2, spec.Y2),
+                    GradientStops = stops
+                };
+            brush.Freeze();
+            palette.Add(spec.Key, brush);
+        }
         Resources.MergedDictionaries.Add(palette);
         if (_palette is not null) Resources.MergedDictionaries.Remove(_palette);
         _palette = palette;

@@ -9,7 +9,9 @@ using Mockarium.Core.Storage;
 namespace Mockarium.ViewModels;
 
 public sealed record ToolViewModel(string Name, string Description, string Inputs, string Schema);
-public sealed record StarterGuide(string Title, string Contents, string FirstTask);
+public sealed record StarterGuide(string Title, string Contents, string FirstTask, IReadOnlyList<string> Highlights);
+public sealed record SetupStepViewModel(int Number, string Title, string Caption, bool IsDone, bool IsCurrent);
+public sealed record ClientChoice(ConnectClient Client, bool IsSelected);
 
 public abstract partial class StudioViewModel : ObservableObject
 {
@@ -26,6 +28,7 @@ public abstract partial class StudioViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasEndpoint))]
+    [NotifyPropertyChangedFor(nameof(ConnectionSnippet))]
     private string endpoint = "";
 
     [ObservableProperty]
@@ -34,6 +37,24 @@ public abstract partial class StudioViewModel : ObservableObject
 
     [ObservableProperty]
     private bool showTools;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowSetup))]
+    private bool setupOpen;
+
+    [ObservableProperty]
+    private bool agentConnected;
+
+    [ObservableProperty]
+    private string lastAgentTool = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ConnectionSnippet))]
+    [NotifyPropertyChangedFor(nameof(ClientChoices))]
+    private ConnectClient selectedClient = ConnectClient.All[0];
+
+    [ObservableProperty]
+    private bool snippetCopied;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(VisibleTools))]
@@ -59,10 +80,29 @@ public abstract partial class StudioViewModel : ObservableObject
     public string Description { get; }
     public string Symbol { get; }
     public abstract StarterGuide Starter { get; }
+    public abstract IReadOnlyList<string> SuggestedPrompts { get; }
     public string StatusText => IsRunning ? "Running" : IsConfigured ? "Not running" : "Not set up";
     public string ToggleText => IsRunning ? "Stop server" : "Start server";
     public bool HasEndpoint => !string.IsNullOrEmpty(Endpoint);
     public bool HasWorkspace => _workspaceId is not null;
+    public bool ShowSetup => HasWorkspace && SetupOpen;
+    public int SetupStep => !IsConfigured ? 0 : AgentConnected ? 3 : IsRunning ? 2 : 1;
+    public bool IsStepData => SetupStep == 0;
+    public bool IsStepLaunch => SetupStep == 1;
+    public bool IsStepConnect => SetupStep == 2;
+    public bool IsStepDone => SetupStep == 3;
+    public IReadOnlyList<SetupStepViewModel> SetupSteps =>
+    [
+        new(1, "Starter data", "Fill this studio with realistic samples", SetupStep > 0, SetupStep == 0),
+        new(2, "Start the server", "Open a local port for your agent", SetupStep > 1, SetupStep == 1),
+        new(3, "Connect your agent", "Paste the settings and watch it call in", SetupStep == 3, SetupStep == 2)
+    ];
+    public IReadOnlyList<ClientChoice> ClientChoices =>
+        ConnectClient.All.Select(client => new ClientChoice(client, client == SelectedClient)).ToArray();
+    public string ConnectionSnippet => HasEndpoint ? SelectedClient.Snippet(Type, Endpoint) : "";
+    public string AgentStatusText => string.IsNullOrEmpty(LastAgentTool)
+        ? "Your agent has connected to this studio before."
+        : $"Your agent just called {LastAgentTool}.";
     public ObservableCollection<ToolViewModel> Tools { get; } = [];
     public IReadOnlyList<ToolViewModel> VisibleTools
     {
@@ -85,10 +125,35 @@ public abstract partial class StudioViewModel : ObservableObject
     {
         _workspaceId = workspaceId;
         OnPropertyChanged(nameof(HasWorkspace));
+        OnPropertyChanged(nameof(ShowSetup));
         ShowTools = false;
         ToolSearch = "";
+        LastAgentTool = "";
         RefreshServer();
+        SetupOpen = !AgentConnected;
         LoadData();
+    }
+
+    partial void OnIsRunningChanged(bool value) => NotifySetupChanged();
+    partial void OnIsConfiguredChanged(bool value) => NotifySetupChanged();
+    partial void OnAgentConnectedChanged(bool value) => NotifySetupChanged();
+    partial void OnLastAgentToolChanged(string value) => OnPropertyChanged(nameof(AgentStatusText));
+
+    private void NotifySetupChanged()
+    {
+        OnPropertyChanged(nameof(SetupStep));
+        OnPropertyChanged(nameof(SetupSteps));
+        OnPropertyChanged(nameof(IsStepData));
+        OnPropertyChanged(nameof(IsStepLaunch));
+        OnPropertyChanged(nameof(IsStepConnect));
+        OnPropertyChanged(nameof(IsStepDone));
+    }
+
+    internal void NoteAgentCall(ExecutionEvent entry)
+    {
+        if (!string.Equals(entry.ServerName, Type, StringComparison.OrdinalIgnoreCase)) return;
+        LastAgentTool = entry.ToolName;
+        AgentConnected = true;
     }
 
     protected abstract void LoadData();
@@ -116,6 +181,8 @@ public abstract partial class StudioViewModel : ObservableObject
         IsConfigured = current is not null;
         IsRunning = current?.Running ?? false;
         Endpoint = current?.Endpoint ?? "";
+        AgentConnected = server is not null && _workspaceId is not null &&
+            _store.HasExecutionEvent(_workspaceId, server.Name);
         Tools.Clear();
         if (current is not null)
             foreach (var tool in _runtime.GetTools(current.WorkspaceId, current.Id))
@@ -147,13 +214,7 @@ public abstract partial class StudioViewModel : ObservableObject
     private async Task ToggleServerAsync() => await _shell.RunAsync(async () =>
     {
         BeforeToggleServer();
-        var server = _store.ListServers(WorkspaceId).FirstOrDefault(candidate => candidate.Type == Type);
-        if (server is null)
-        {
-            server = _store.AddServer(WorkspaceId, Type);
-            RefreshServer();
-            LoadData();
-        }
+        var server = EnsureServer();
         if (_runtime.GetServer(WorkspaceId, server.Id)?.Running == true)
             await _runtime.StopAsync(WorkspaceId, server.Id);
         else
@@ -161,6 +222,33 @@ public abstract partial class StudioViewModel : ObservableObject
         RefreshServer();
         _shell.Notice = $"{Title} server {(IsRunning ? "started" : "stopped")}.";
     });
+
+    internal async Task StartIfStoppedAsync()
+    {
+        BeforeToggleServer();
+        var server = EnsureServer();
+        if (_runtime.GetServer(WorkspaceId, server.Id)?.Running != true)
+            await _runtime.StartAsync(WorkspaceId, server.Id);
+        RefreshServer();
+    }
+
+    internal async Task StopIfRunningAsync()
+    {
+        if (!IsRunning) return;
+        var server = _store.ListServers(WorkspaceId).First(candidate => candidate.Type == Type);
+        await _runtime.StopAsync(WorkspaceId, server.Id);
+        RefreshServer();
+    }
+
+    private MockServer EnsureServer()
+    {
+        var server = _store.ListServers(WorkspaceId).FirstOrDefault(candidate => candidate.Type == Type);
+        if (server is not null) return server;
+        server = _store.AddServer(WorkspaceId, Type);
+        RefreshServer();
+        LoadData();
+        return server;
+    }
 
     [RelayCommand]
     private async Task RestoreAsync()
@@ -196,16 +284,42 @@ public abstract partial class StudioViewModel : ObservableObject
     private async Task CopyConfigurationAsync() => await _shell.RunAsync(async () =>
     {
         if (!HasEndpoint) throw new InvalidOperationException("Start the server before copying its configuration.");
-        var configuration = new Dictionary<string, object>
-        {
-            ["mcpServers"] = new Dictionary<string, object>
-            {
-                [$"mockarium-{Type}"] = new { type = "http", url = Endpoint }
-            }
-        };
-        await _platform.CopyTextAsync(JsonSerializer.Serialize(configuration, MockariumJson.IndentedOptions));
-        _shell.Notice = "Client configuration copied.";
+        await _platform.CopyTextAsync(ConnectionSnippet);
+        _shell.Notice = $"{SelectedClient.Name} configuration copied.";
+        FlashCopied();
     });
+
+    [RelayCommand]
+    private void SelectClient(ConnectClient? client)
+    {
+        if (client is not null) SelectedClient = client;
+    }
+
+    [RelayCommand]
+    private void CloseSetup() => SetupOpen = false;
+
+    [RelayCommand]
+    private void OpenSetup() => SetupOpen = true;
+
+    [RelayCommand]
+    private async Task CopyPromptAsync(string? prompt) => await _shell.RunAsync(async () =>
+    {
+        if (string.IsNullOrWhiteSpace(prompt)) return;
+        await _platform.CopyTextAsync(prompt);
+        _shell.Notice = "Prompt copied. Paste it into your agent.";
+    });
+
+    private void FlashCopied()
+    {
+        SnippetCopied = true;
+        _ = ResetCopiedAsync();
+    }
+
+    private async Task ResetCopiedAsync()
+    {
+        await Task.Delay(1800);
+        _platform.Post(() => SnippetCopied = false);
+    }
 
     [RelayCommand]
     private async Task CopyToolSchemaAsync(ToolViewModel? tool) => await _shell.RunAsync(async () =>

@@ -16,6 +16,7 @@ using Mockarium.Core.Storage;
 using Mockarium.Desktop;
 using Mockarium.Desktop.Views;
 using Mockarium.ViewModels;
+using ModelContextProtocol.Client;
 
 namespace Mockarium.Tests;
 
@@ -107,8 +108,7 @@ public sealed class DesktopUiTests
             var window = new MainWindow();
             window.Initialize(shell);
             window.Show();
-            var navigationButton = window.GetVisualDescendants().OfType<Button>()
-                .Single(button => button.Content?.ToString()?.Contains("Database Studio", StringComparison.Ordinal) == true);
+            var navigationButton = window.FindControl<Button>("DatabaseNavigationButton")!;
             Click(window, navigationButton);
             Dispatcher.UIThread.RunJobs();
             var view = window.GetVisualDescendants().OfType<DatabaseStudioView>().Single();
@@ -207,12 +207,14 @@ public sealed class DesktopUiTests
         Assert.True(editorTabs.IsEffectivelyVisible);
         Assert.NotNull(editorTabs.PageTransition);
         Assert.False(shell.Email.IsRunning);
-        var start = window.GetVisualDescendants().OfType<Button>()
-            .Single(button => button.Content?.ToString() == "Start server");
+        var start = window.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "SetupLaunchButton");
+        Assert.True(start.IsEffectivelyVisible);
+        SaveFrame(window, "email-launch");
         Click(window, start);
         for (var attempt = 0; attempt < 100 && !shell.Email.IsRunning; attempt++)
             await Task.Delay(20);
         Assert.True(shell.Email.IsRunning, shell.Error);
+        Assert.Equal(2, shell.Email.SetupStep);
         Assert.Equal(3, shell.Email.Messages.Count);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal("Inbox", shell.Email.EditFolder);
@@ -225,14 +227,15 @@ public sealed class DesktopUiTests
         var nightEditor = ((ISolidColorBrush)subjectInput.Background!).Color;
         shell.Email.Subject = "Local draft";
         var endpoint = shell.Email.Endpoint;
-        var connection = emailView.GetVisualDescendants().OfType<ToggleButton>()
-            .Single(button => Equals(button.Content, "Connection and tools"));
+        SaveFrame(window, "email-connect");
+        var connection = emailView.GetVisualDescendants().OfType<ToggleButton>().Single(button => button.Name == "ConnectionToggle");
         Click(window, connection);
         Dispatcher.UIThread.RunJobs();
-        var copy = emailView.GetVisualDescendants().OfType<Button>().Single(button => button.Command == shell.Email.CopyConfigurationCommand);
+        var copy = emailView.GetVisualDescendants().OfType<Button>()
+            .Single(button => button.Command == shell.Email.CopyConfigurationCommand && Equals(button.Content, "Copy configuration"));
         Assert.True(copy.IsEffectivelyVisible);
         Click(window, copy);
-        Assert.Equal("Client configuration copied.", shell.Notice);
+        Assert.Equal("VS Code configuration copied.", shell.Notice);
         Click(window, connection);
         Dispatcher.UIThread.RunJobs();
         Assert.False(copy.IsEffectivelyVisible);
@@ -266,8 +269,7 @@ public sealed class DesktopUiTests
         Dispatcher.UIThread.RunJobs();
         var calendarView = window.GetVisualDescendants().OfType<CalendarStudioView>().Single();
         Assert.Equal(0, calendarView.GetVisualAncestors().OfType<ScrollViewer>().First().Offset.Y);
-        var create = window.GetVisualDescendants().OfType<Button>()
-            .Single(button => button.Content?.ToString() == "Create starter data" && button.IsVisible);
+        var create = window.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "SetupCreateStarterButton");
         Click(window, create);
         Dispatcher.UIThread.RunJobs();
         Assert.True(shell.Calendar.IsConfigured, shell.Error);
@@ -275,6 +277,15 @@ public sealed class DesktopUiTests
         SaveFrame(window, "calendar-night");
         Click(window, appearance);
         SaveFrame(window, "calendar");
+        var closeSetup = calendarView.GetVisualDescendants().OfType<Button>()
+            .Single(button => button.Command == shell.Calendar.CloseSetupCommand && button.IsEffectivelyVisible);
+        Click(window, closeSetup);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(shell.Calendar.ShowSetup);
+        SaveFrame(window, "calendar-planner");
+        var calendarScroll = calendarView.GetVisualAncestors().OfType<ScrollViewer>().First();
+        calendarScroll.Offset = new Vector(0, 300);
+        Dispatcher.UIThread.RunJobs();
         var planner = calendarView.FindControl<WeekPlannerControl>("WeekPlanner")!;
         var block = shell.Calendar.WeekBlocks.Single(item => item.Event.Id == "event-vendor-review");
         var dayWidth = (planner.Bounds.Width - 52) / 7;
@@ -306,6 +317,38 @@ public sealed class DesktopUiTests
         window.MouseUp(startPoint, MouseButton.Left, RawInputModifiers.None);
         Assert.Equal(1, shell.Calendar.SelectedCalendarTabIndex);
         Assert.Equal("2025-03-10T11:00:00.000Z", shell.Calendar.EventStart);
+
+        window.Width = 1440;
+        window.Height = 920;
+        await using (var client = await McpClient.CreateAsync(new HttpClientTransport(new HttpClientTransportOptions
+        {
+            Endpoint = new Uri(shell.Email.Endpoint),
+            TransportMode = HttpTransportMode.StreamableHttp
+        })))
+        {
+            var sent = await client.CallToolAsync("send_email", new Dictionary<string, object?>
+            {
+                ["to"] = "casey@example.test", ["subject"] = "Hello from the agent", ["body"] = "First call"
+            });
+            Assert.NotEqual(true, sent.IsError);
+        }
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(3, shell.Email.SetupStep);
+        Click(window, window.FindControl<Button>("InspectorNavigationButton")!);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Contains(window.GetVisualDescendants(), control => control is InspectorView);
+        Assert.Contains(shell.Inspector.Events, entry => entry.ToolName == "send_email");
+        SaveFrame(window, "inspector");
+        Click(window, appearance);
+        Dispatcher.UIThread.RunJobs();
+        SaveFrame(window, "inspector-night");
+        Click(window, window.FindControl<Button>("CalendarNavigationButton")!);
+        shell.Calendar.SelectedCalendarTabIndex = 0;
+        Dispatcher.UIThread.RunJobs();
+        SaveFrame(window, "calendar-planner-night");
+        Click(window, window.FindControl<Button>("EmailNavigationButton")!);
+        Dispatcher.UIThread.RunJobs();
+        SaveFrame(window, "email-done-night");
 
         await shell.DisposeAsync();
         window.Close();
@@ -339,12 +382,24 @@ public sealed class DesktopUiTests
 
     private static void SaveFrame(Window window, string name)
     {
+        var directory = Environment.GetEnvironmentVariable("MOCKARIUM_SCREENSHOT_DIR");
+        if (!string.IsNullOrEmpty(directory))
+            SettleAnimations();
         using var bitmap = window.CaptureRenderedFrame();
         Assert.NotNull(bitmap);
         Assert.True(bitmap.PixelSize.Width >= 1000);
-        var directory = Environment.GetEnvironmentVariable("MOCKARIUM_SCREENSHOT_DIR");
         if (!string.IsNullOrEmpty(directory))
             bitmap.Save(Path.Combine(directory, $"{name}.png"), PngBitmapEncoderOptions.Default);
+    }
+
+    private static void SettleAnimations()
+    {
+        for (var frame = 0; frame < 45; frame++)
+        {
+            Thread.Sleep(16);
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+        }
     }
 
     private sealed class TestPlatform : IPlatformServices

@@ -30,7 +30,14 @@ public sealed partial class DatabaseStudioViewModel : StudioViewModel
     public ObservableCollection<TableEditorViewModel> Tables { get; } = [];
     public override StarterGuide Starter { get; } = new("Explore a connected dataset",
         "Start with linked tables and sample records. You can edit both the rows and the model.",
-        "Choose a table and open a record. Use Model designer when you want to change its fields.");
+        "Choose a table and open a record. Use Model designer when you want to change its fields.",
+        ["3 linked tables", "6 sample records", "Editable model"]);
+    public override IReadOnlyList<string> SuggestedPrompts { get; } =
+    [
+        "Show me every company and its open deals.",
+        "Add a new contact named Sam Rivera at Northstar Labs.",
+        "Which deal has the largest amount, and who is its contact?"
+    ];
     public ObservableCollection<DatabaseRecord> Records { get; } = [];
     public ObservableCollection<RecordFieldViewModel> RecordFields { get; } = [];
     public IReadOnlyList<string> FieldTypes { get; } = ["text", "email", "number", "boolean", "date", "relation"];

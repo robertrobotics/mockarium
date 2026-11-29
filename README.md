@@ -6,8 +6,10 @@ Mockarium is a local-first desktop application for testing AI agents against sim
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/overview-night.png">
-  <img src="docs/media/overview.png" alt="Mockarium workbench with the workspace switcher, studio collection, live server count and night mode switch.">
+  <img src="docs/media/overview.png" alt="Mockarium aurora workbench with the workspace switcher, live server gauge, studio cards and the day and night switch.">
 </picture>
+
+<sub>Previews show the Avalonia client; the Windows client shares its palette and setup flow.</sub>
 
 ## Desktop applications
 
@@ -44,21 +46,38 @@ dotnet run --project src/Mockarium.Wpf
 ## First workspace
 
 Enter a name on the overview and press **Enter** to create your workspace.
-Open a studio and choose **Create starter data** to edit offline. You can also
-choose **Start server** directly on its overview card to set up and listen in
-one step. In the studio, open **Connection and tools** to copy the configuration
-to your MCP client, then use **Live Inspector** to see its requests and results.
-Nothing connects to a real service. The overview shows how many studio
-servers are running in the selected workspace.
+[Preview the first run](docs/media/first-run.png).
+
+Every studio opens with a four-step **setup journey** that always shows what to
+do next:
+
+1. **Starter data** – create sample content you can edit offline. (Starting a
+   server from its overview card creates it for you.)
+2. **Start server** – one click starts the loopback MCP endpoint.
+3. **Connect agent** – pick your client (VS Code, Cursor, Claude Code or any
+   Streamable HTTP client), copy the ready-made configuration or endpoint, and try one
+   of the suggested prompts. The guide listens for the first call.
+   [Preview the connect step](docs/media/email-connect.png).
+4. **Done** – the tool the agent just called is shown, with a shortcut to the
+   Live Inspector. [Preview the finished journey](docs/media/email-done-night.png).
+
+The journey can be dismissed and reopened with **Setup guide** in the studio
+header; **Connection and tools** keeps the searchable tool catalog with
+copyable JSON schemas.
+Nothing connects to a real service. The overview shows a gauge of running
+servers, **Launch all** and **Stop all** actions, recent agent calls and short
+tips. [Preview the Live Inspector](docs/media/inspector.png).
 
 Click the workspace name in the sidebar and type to find another workspace.
 Choose a result to switch, or press **Esc** to return. **Manage** contains the
 create, rename and delete actions. Switching asks before discarding a draft.
+[Preview the workspace picker](docs/media/workspace-picker.png).
 
 Toggle **Night mode** in the top bar at any time. The choice is saved
 on this device across workspaces and restarts. Switching does not interrupt
 a running server or discard an editor draft. **Reduce motion** is a separate
-preference in the sidebar. [Preview day mode](docs/media/overview.png) ·
+preference in the sidebar; the WPF client also honors the Windows animation
+setting. [Preview day mode](docs/media/overview.png) ·
 [Preview night mode](docs/media/overview-night.png).
 
 ## Release builds
@@ -99,7 +118,8 @@ the database server. [Preview the record editor](docs/media/database-night.png).
 
 Plan a week with draggable events, people in different time zones, working
 hours, invitations, and a simulated clock. Use **Agenda** to set precise times
-without dragging. No real invitations are sent. [Preview the week planner](docs/media/calendar.png).
+without dragging. No real invitations are sent. [Preview the week planner](docs/media/calendar-planner.png) ·
+[night mode](docs/media/calendar-planner-night.png).
 
 ## Data and migration
 

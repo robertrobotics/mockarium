@@ -49,7 +49,14 @@ public sealed partial class EmailStudioViewModel : StudioViewModel
     public ObservableCollection<string> Folders { get; } = [];
     public override StarterGuide Starter { get; } = new("Build your test inbox",
         "Start with a mailbox identity, contacts and three inbox messages. No real email is sent.",
-        "Open a message, change its subject, and save it. Your agent will read the version you saved.");
+        "Open a message, change its subject, and save it. Your agent will read the version you saved.",
+        ["Mailbox identity", "3 contacts", "3 inbox messages", "Standard folders"]);
+    public override IReadOnlyList<string> SuggestedPrompts { get; } =
+    [
+        "Summarize my newest emails and flag anything that needs a reply.",
+        "Draft a reply to Jordan about the Q3 planning notes.",
+        "Find every message that mentions the vendor renewal."
+    ];
     public ObservableCollection<EmailMessage> Messages { get; } = [];
     public ObservableCollection<EmailContact> Contacts { get; } = [];
     private bool MessageHasChanges => _savedMessageForm is not null && _savedMessageForm != CurrentMessageForm();

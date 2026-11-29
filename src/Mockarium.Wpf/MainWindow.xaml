@@ -4,20 +4,22 @@
         Title="Mockarium" Width="1440" Height="920" MinWidth="1050" MinHeight="700"
         WindowStartupLocation="CenterScreen" Style="{StaticResource {x:Type Window}}">
     <Window.InputBindings><KeyBinding Key="Escape" Command="{Binding CloseWorkspacePickerCommand}"/></Window.InputBindings>
-    <Grid>
+    <Grid Background="{DynamicResource BackdropBrush}">
         <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border Grid.ColumnSpan="2" Background="{DynamicResource GlowWarmBrush}" IsHitTestVisible="False"/>
+        <Border Grid.ColumnSpan="2" Background="{DynamicResource GlowCoolBrush}" IsHitTestVisible="False"/>
         <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}" Padding="18,24,18,18">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <StackPanel Orientation="Horizontal" Margin="2,0,0,25">
-                    <Border Background="#7065E6" CornerRadius="9" Width="34" Height="34">
-                        <TextBlock Text="M" Foreground="White" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border Background="{DynamicResource AccentGradientBrush}" CornerRadius="9" Width="34" Height="34">
+                        <TextBlock Text="M" Foreground="{DynamicResource OnAccentBrush}" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel Margin="10,0,0,0">
-                        <TextBlock Text="mockarium" Foreground="White" FontSize="17" FontWeight="Bold"/>
-                        <TextBlock Text="AGENT TEST BENCH" Foreground="#A1AEBF" FontSize="9" FontWeight="SemiBold"/>
+                        <TextBlock Text="mockarium" Foreground="{DynamicResource InkBrush}" FontSize="17" FontWeight="Bold"/>
+                        <TextBlock Text="AGENT TEST BENCH" Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="SemiBold"/>
                     </StackPanel>
                 </StackPanel>
                 <StackPanel Grid.Row="1" Visibility="{Binding HasWorkspace, Converter={StaticResource BoolVisibility}}">
@@ -32,13 +34,13 @@
                             <Path Grid.Column="1" VerticalAlignment="Center" Margin="6,0,0,0" Data="M1,5 L5,1 9,5 M1,9 L5,13 9,9" Stroke="{DynamicResource MutedBrush}" StrokeThickness="1.5"/>
                         </Grid>
                     </Button>
-                    <Border Height="1" Background="#2A3548" Margin="0,20,0,14"/>
+                    <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,20,0,14"/>
                 </StackPanel>
                 <ScrollViewer Grid.Row="2" Style="{StaticResource PanelEntrance}" VerticalScrollBarVisibility="Auto" Visibility="{Binding WorkspacePickerOpen, Converter={StaticResource BoolVisibility}}">
                     <StackPanel>
-                        <TextBlock Text="FIND A WORKSPACE" FontSize="10" FontWeight="Bold" Foreground="#B4C6C4" Margin="2,0,0,8"/>
+                        <TextBlock Text="FIND A WORKSPACE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="2,0,0,8"/>
                         <TextBox x:Name="WorkspaceFilter" Text="{Binding WorkspaceQuery, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Find a workspace"/>
-                        <TextBlock Text="No matching workspaces." Foreground="#D6E8E1" Margin="2,6" Visibility="{Binding NoWorkspaceMatches, Converter={StaticResource BoolVisibility}}"/>
+                        <TextBlock Text="No matching workspaces." Foreground="{DynamicResource MutedBrush}" Margin="2,6" Visibility="{Binding NoWorkspaceMatches, Converter={StaticResource BoolVisibility}}"/>
                         <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0">
                             <ItemsControl ItemsSource="{Binding WorkspaceMatches}">
                                 <ItemsControl.ItemTemplate><DataTemplate>
@@ -68,18 +70,18 @@
                     </StackPanel>
                 </ScrollViewer>
                 <StackPanel Grid.Row="2" Visibility="{Binding WorkspacePickerOpen, Converter={StaticResource InverseBoolVisibility}}">
-                    <TextBlock Text="EXPLORE" Foreground="#9DABBE" FontSize="10" FontWeight="Bold" Margin="4,0,0,8"/>
-                    <Button Style="{StaticResource NavButton}" Tag="{Binding IsOverview}" Content="◈    Overview" Command="{Binding NavigateCommand}" CommandParameter="overview"/>
-                    <Button Style="{StaticResource NavButton}" Tag="{Binding IsEmail}" IsEnabled="{Binding HasWorkspace}" Content="✉    Email Studio" Command="{Binding NavigateCommand}" CommandParameter="email"/>
-                    <Button Style="{StaticResource NavButton}" Tag="{Binding IsDatabase}" IsEnabled="{Binding HasWorkspace}" Content="▦    Database Studio" Command="{Binding NavigateCommand}" CommandParameter="database"/>
-                    <Button Style="{StaticResource NavButton}" Tag="{Binding IsCalendar}" IsEnabled="{Binding HasWorkspace}" Content="◷    Calendar Studio" Command="{Binding NavigateCommand}" CommandParameter="calendar"/>
-                    <Button Style="{StaticResource NavButton}" Tag="{Binding IsInspector}" IsEnabled="{Binding HasWorkspace}" Content="⌁    Live Inspector" Command="{Binding NavigateCommand}" CommandParameter="inspector"/>
+                    <TextBlock Text="EXPLORE" Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold" Margin="4,0,0,8"/>
+                    <Button x:Name="OverviewNavigationButton" Style="{StaticResource NavButton}" Tag="{Binding IsOverview}" Content="◈    Overview" Command="{Binding NavigateCommand}" CommandParameter="overview" AutomationProperties.Name="Overview"/>
+                    <Button x:Name="EmailNavigationButton" Style="{StaticResource NavButton}" Tag="{Binding IsEmail}" IsEnabled="{Binding HasWorkspace}" Content="✉    Email Studio" Command="{Binding NavigateCommand}" CommandParameter="email" AutomationProperties.Name="Email Studio"/>
+                    <Button x:Name="DatabaseNavigationButton" Style="{StaticResource NavButton}" Tag="{Binding IsDatabase}" IsEnabled="{Binding HasWorkspace}" Content="▦    Database Studio" Command="{Binding NavigateCommand}" CommandParameter="database" AutomationProperties.Name="Database Studio"/>
+                    <Button x:Name="CalendarNavigationButton" Style="{StaticResource NavButton}" Tag="{Binding IsCalendar}" IsEnabled="{Binding HasWorkspace}" Content="◷    Calendar Studio" Command="{Binding NavigateCommand}" CommandParameter="calendar" AutomationProperties.Name="Calendar Studio"/>
+                    <Button x:Name="InspectorNavigationButton" Style="{StaticResource NavButton}" Tag="{Binding IsInspector}" IsEnabled="{Binding HasWorkspace}" Content="⌁    Live Inspector" Command="{Binding NavigateCommand}" CommandParameter="inspector" AutomationProperties.Name="Live Inspector"/>
                 </StackPanel>
-                <Border Grid.Row="3" Background="#213A3B" CornerRadius="12" Padding="12">
+                <Border Grid.Row="3" Background="{DynamicResource SubtleBrush}" CornerRadius="12" Padding="12">
                     <StackPanel>
-                        <TextBlock Text="●  LOCAL MODE" Foreground="#80D8AF" FontWeight="Bold" FontSize="10"/>
-                        <TextBlock Text="Your mock data stays on this device." Foreground="#B4C0D0" FontSize="11" Margin="0,5,0,0"/>
-                        <CheckBox Content="Reduce motion" IsChecked="{Binding ReduceMotion}" Foreground="#D6DCE8" FontSize="11" Margin="0,10,0,0"/>
+                        <TextBlock Text="●  LOCAL MODE" Foreground="{DynamicResource PositiveBrush}" FontWeight="Bold" FontSize="10"/>
+                        <TextBlock Text="Your mock data stays on this device." Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,5,0,0"/>
+                        <CheckBox Content="Reduce motion" IsChecked="{Binding ReduceMotion}" Foreground="{DynamicResource InkBrush}" FontSize="11" Margin="0,10,0,0"/>
                     </StackPanel>
                 </Border>
             </Grid>

@@ -2,82 +2,108 @@
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Mockarium.ViewModels"
+             xmlns:c="using:Mockarium.Desktop.Controls"
+             xmlns:views="using:Mockarium.Desktop.Views"
              x:DataType="vm:StudioViewModel">
-    <StackPanel>
-        <Border Classes="studio-icon" Tag="{Binding Type}" CornerRadius="16" Padding="20,16" Margin="0,0,0,12">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" IsVisible="{Binding IsConfigured}">
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
-                        <ToggleButton IsChecked="{Binding ShowTools}" Content="Connection and tools" Padding="10,6" ToolTip.Tip="Show endpoint, agent tools and starter data controls"/>
-                        <Button Content="{Binding ToggleText}" Command="{Binding ToggleServerCommand}"/>
-                    </StackPanel>
-                    <TextBlock Text="{Binding StatusText, StringFormat='Server · {0}'}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,4,0,0"/>
-                </StackPanel>
-                <Border DockPanel.Dock="Left" VerticalAlignment="Center" Width="52" Height="52" CornerRadius="14" Margin="0,0,14,0" Background="{DynamicResource SurfaceBrush}" IsHitTestVisible="False">
-                    <Path Classes="studio-mark" Tag="{Binding Type}" Width="28" Height="28" Stretch="Uniform" VerticalAlignment="Center" HorizontalAlignment="Center" StrokeThickness="2"/>
+    <StackPanel Spacing="14">
+        <Border Classes="glass" Padding="24,20" CornerRadius="28">
+            <Grid ColumnDefinitions="Auto,*">
+                <Border Classes="studio-tile" Tag="{Binding Type}" Width="60" Height="60" CornerRadius="20" Margin="0,2,20,0" VerticalAlignment="Top">
+                    <c:Icon Width="28" Height="28"/>
                 </Border>
-                <StackPanel>
-                    <TextBlock Text="MOCKARIUM   /   LOCAL SIMULATOR" FontSize="10" FontWeight="Bold" LetterSpacing="1"/>
-                    <TextBlock Text="{Binding Title}" Foreground="{DynamicResource InkBrush}" FontSize="29" FontWeight="Bold"/>
-                    <TextBlock Text="{Binding Description}" Foreground="{DynamicResource MutedBrush}" Margin="0,3,0,0"/>
+                <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Text="LOCAL SIMULATOR" Classes="eyebrow accent"/>
+                    <TextBlock Text="{Binding Title}" Classes="display" FontSize="30" LineHeight="36"/>
+                    <TextBlock Text="{Binding Description}" Classes="muted" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"/>
+                    <WrapPanel Margin="0,12,0,0" IsVisible="{Binding IsConfigured}">
+                        <Border Classes="chip" Classes.live="{Binding IsRunning}" Margin="0,0,8,8" Padding="12,0" MinHeight="32">
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Border Classes="dot" Classes.live="{Binding IsRunning}" Width="7" Height="7" CornerRadius="3.5" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding StatusText}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="chip violet" Margin="0,0,8,8" Padding="12,0" MinHeight="32">
+                            <TextBlock Text="{Binding Tools.Count, StringFormat='{}{0} agent tools'}"/>
+                        </Border>
+                        <Button Classes="soft" Padding="12,6" MinHeight="32" CornerRadius="16" Margin="0,0,8,8" FontSize="12.5"
+                                Command="{Binding OpenSetupCommand}" IsVisible="{Binding !SetupOpen}" AutomationProperties.Name="Setup guide"
+                                ToolTip.Tip="Show the guided setup again">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <c:Icon Data="{DynamicResource IconBook}" Width="14" Height="14"/>
+                                <TextBlock Text="Setup guide"/>
+                            </StackPanel>
+                        </Button>
+                        <ToggleButton x:Name="ConnectionToggle" Classes="chip" IsChecked="{Binding ShowTools}" Margin="0,0,8,8"
+                                      AutomationProperties.Name="Connection and tools" ToolTip.Tip="Show endpoint, agent tools and starter data controls">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <c:Icon Data="{DynamicResource IconTerminal}" Width="14" Height="14"/>
+                                <TextBlock Text="Connection and tools"/>
+                            </StackPanel>
+                        </ToggleButton>
+                        <Button x:Name="ServerToggle" Classes="chip" Classes.primary="{Binding !IsRunning}" Classes.danger="{Binding IsRunning}" Margin="0,0,8,8"
+                                Command="{Binding ToggleServerCommand}" AutomationProperties.Name="{Binding ToggleText}">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <c:Icon Data="{DynamicResource IconPlay}" Width="13" Height="13" IsFilled="True" IsVisible="{Binding !IsRunning}"/>
+                                <c:Icon Data="{DynamicResource IconStop}" Width="13" Height="13" IsFilled="True" IsVisible="{Binding IsRunning}"/>
+                                <TextBlock Text="{Binding ToggleText}"/>
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
                 </StackPanel>
-            </DockPanel>
-        </Border>
-        <Border IsVisible="{Binding !IsConfigured}" Classes="card" Padding="24" Margin="0,2,0,0">
-            <Grid ColumnDefinitions="1.4*,*">
-                <StackPanel Margin="0,0,24,0">
-                    <TextBlock Text="STARTER KIT" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="Bold"/>
-                    <TextBlock Text="{Binding Starter.Title}" FontSize="24" FontWeight="SemiBold" Margin="0,8"/>
-                    <TextBlock Text="{Binding Starter.Contents}" Foreground="{DynamicResource MutedBrush}"/>
-                    <Button Content="Create starter data" Classes="primary" Command="{Binding CreateStarterCommand}" IsEnabled="{Binding HasWorkspace}" Margin="0,16,0,0"/>
-                </StackPanel>
-                <Border Grid.Column="1" Background="{DynamicResource SubtleBrush}" CornerRadius="10" Padding="16">
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="TRY THIS FIRST" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
-                        <TextBlock Text="{Binding Starter.FirstTask}" Margin="0,7,0,0"/>
-                        <TextBlock Text="You can edit offline. Start the server when you're ready to connect an agent." Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,10,0,0"/>
-                    </StackPanel>
-                </Border>
             </Grid>
         </Border>
-        <Border Classes="card" Classes.revealed="{Binding ShowTools}" IsVisible="{Binding ShowTools}" Margin="0,0,0,10">
-            <StackPanel>
-        <Border Classes="card" Padding="15" Margin="0,0,0,8" IsVisible="{Binding HasEndpoint}">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Content="Copy endpoint" Command="{Binding CopyEndpointCommand}" Margin="0,0,8,0"/>
-                    <Button Content="Copy configuration" Command="{Binding CopyConfigurationCommand}"/>
-                </StackPanel>
-                <StackPanel Margin="0,0,12,0">
-                    <TextBlock Text="STREAMABLE HTTP" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"/>
-                    <TextBlock Text="{Binding Endpoint}" FontFamily="monospace" Margin="0,5,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
-                </StackPanel>
-            </DockPanel>
-        </Border>
-            <TextBlock Text="Start the server to get a client configuration. You can inspect tool inputs offline." Foreground="{DynamicResource MutedBrush}" IsVisible="{Binding !HasEndpoint}"/>
-            <TextBlock Classes="field-label" Text="Search the toolkit"/>
-            <TextBox Text="{Binding ToolSearch, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Tool name, description, or input"
-                     AutomationProperties.Name="Search available tools"/>
-            <TextBlock Text="No matching tools. Try a different name or input." IsVisible="{Binding NoMatchingTools}" Margin="0,10" Foreground="{DynamicResource MutedBrush}"/>
-            <ItemsControl ItemsSource="{Binding VisibleTools}" Margin="0,10,0,0">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ToolViewModel">
-                        <Expander Header="{Binding Name}" Margin="0,3" Background="{DynamicResource SurfaceBrush}" Padding="10">
-                            <StackPanel Margin="0,8,0,0">
-                                <TextBlock Text="{Binding Description}" Foreground="{DynamicResource MutedBrush}"/>
-                                <TextBox Text="{Binding Schema, Mode=OneWay}" AutomationProperties.Name="Tool input schema" FontFamily="monospace" FontSize="11" IsReadOnly="True"
-                                         TextWrapping="Wrap" AcceptsReturn="True" MaxHeight="180" ScrollViewer.VerticalScrollBarVisibility="Auto" Margin="0,8"/>
-                                <Button Content="Copy input schema" HorizontalAlignment="Left" CommandParameter="{Binding}"
-                                        Command="{ReflectionBinding $parent[UserControl].DataContext.CopyToolSchemaCommand}"/>
-                            </StackPanel>
-                        </Expander>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <DockPanel Margin="0,12,0,0">
-                <Button DockPanel.Dock="Right" Classes="danger" Content="Restore starter data" Command="{Binding RestoreCommand}"/>
-                <TextBlock Text="Reset this studio to its original samples. Execution history is kept." Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-            </DockPanel>
+
+        <views:SetupJourney IsVisible="{Binding ShowSetup}"/>
+
+        <Border Classes="card revealed" IsVisible="{Binding ShowTools}" Padding="22">
+            <StackPanel Spacing="12">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="STREAMABLE HTTP" Classes="eyebrow" VerticalAlignment="Center"/>
+                    <TextBlock Text="Connection and tools" Classes="section-title"/>
+                </DockPanel>
+                <Border Classes="code" Padding="14,12" IsVisible="{Binding HasEndpoint}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+                            <Button Content="Copy endpoint" Classes="soft" Command="{Binding CopyEndpointCommand}" Padding="12,6" MinHeight="32"/>
+                            <Button Content="Copy configuration" Classes="soft" Command="{Binding CopyConfigurationCommand}" Padding="12,6" MinHeight="32"/>
+                        </StackPanel>
+                        <SelectableTextBlock Text="{Binding Endpoint}" Classes="mono" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                </Border>
+                <TextBlock Text="Start the server to get a client configuration. You can inspect tool inputs offline." Classes="muted" IsVisible="{Binding !HasEndpoint}"/>
+                <Panel>
+                    <TextBox Text="{Binding ToolSearch, UpdateSourceTrigger=PropertyChanged}" Padding="38,9,12,9"
+                             PlaceholderText="Search tools by name, description or input" AutomationProperties.Name="Search available tools"/>
+                    <c:Icon Data="{DynamicResource IconSearch}" Width="16" Height="16" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Left" Margin="13,0,0,0"/>
+                </Panel>
+                <TextBlock Text="No matching tools. Try a different name or input." IsVisible="{Binding NoMatchingTools}" Classes="muted" Margin="0,6"/>
+                <ItemsControl ItemsSource="{Binding VisibleTools}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ToolViewModel">
+                            <Expander Margin="0,3" Padding="12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                      Background="{DynamicResource SubtleBrush}" CornerRadius="14">
+                                <Expander.Header>
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <c:Icon Data="{DynamicResource IconZap}" Width="15" Height="15" Foreground="{DynamicResource AccentBrush}"/>
+                                        <TextBlock Text="{Binding Name}" Classes="mono" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Expander.Header>
+                                <StackPanel Margin="0,8,0,0" Spacing="8">
+                                    <TextBlock Text="{Binding Description}" Classes="muted" TextWrapping="Wrap"/>
+                                    <TextBox Text="{Binding Schema, Mode=OneWay}" AutomationProperties.Name="Tool input schema" Classes="mono" FontSize="11.5" IsReadOnly="True"
+                                             TextWrapping="Wrap" AcceptsReturn="True" MaxHeight="190" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                                    <Button Content="Copy input schema" Classes="soft" HorizontalAlignment="Left" Padding="12,6" MinHeight="32" CommandParameter="{Binding}"
+                                            Command="{Binding $parent[views:StudioHeader].((vm:StudioViewModel)DataContext).CopyToolSchemaCommand}"/>
+                                </StackPanel>
+                            </Expander>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Classes="divider" Margin="0,6"/>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Classes="danger" Content="Restore starter data" Command="{Binding RestoreCommand}" Padding="12,6" MinHeight="32"/>
+                    <TextBlock Text="Reset this studio to its original samples. Execution history is kept." Classes="hint" VerticalAlignment="Center" Margin="0,0,12,0" TextWrapping="Wrap"/>
+                </DockPanel>
             </StackPanel>
         </Border>
     </StackPanel>

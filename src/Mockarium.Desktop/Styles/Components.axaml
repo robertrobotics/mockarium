@@ -1,0 +1,531 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Mockarium.Desktop.Controls">
+    <Styles.Resources>
+        <ControlTemplate x:Key="ChromeTemplate" TargetType="ContentControl">
+            <Panel>
+                <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"/>
+                <Border x:Name="Overlay" Background="{DynamicResource InkBrush}" CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" IsHitTestVisible="False"/>
+                <Border x:Name="Bar" Width="4" Height="18" CornerRadius="2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                        Margin="3,0,0,0" Background="{DynamicResource AccentGradientBrush}" Opacity="0" IsHitTestVisible="False"/>
+                <ContentPresenter x:Name="ContentHost" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}"
+                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+                <Border x:Name="FocusRing" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" CornerRadius="{TemplateBinding CornerRadius}"
+                        Margin="-3" Opacity="0" IsHitTestVisible="False"/>
+            </Panel>
+        </ControlTemplate>
+    </Styles.Resources>
+
+    <!-- Buttons -->
+    <Style Selector="Button, ToggleButton">
+        <Setter Property="Template" Value="{StaticResource ChromeTemplate}"/>
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="16,9"/>
+        <Setter Property="MinHeight" Value="38"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button:pointerover /template/ Border#Overlay, ToggleButton:pointerover /template/ Border#Overlay"><Setter Property="Opacity" Value="0.08"/></Style>
+    <Style Selector="Button:pressed /template/ Border#Overlay, ToggleButton:pressed /template/ Border#Overlay"><Setter Property="Opacity" Value="0.15"/></Style>
+    <Style Selector="Button:focus-visible /template/ Border#FocusRing, ToggleButton:focus-visible /template/ Border#FocusRing"><Setter Property="Opacity" Value="1"/></Style>
+    <Style Selector="Button:pressed, ToggleButton:pressed"><Setter Property="RenderTransform" Value="scale(0.97)"/></Style>
+    <Style Selector="Button:disabled, ToggleButton:disabled"><Setter Property="Opacity" Value="0.45"/></Style>
+
+    <Style Selector="ToggleButton:checked">
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+
+    <Style Selector="Button.primary, ToggleButton.primary">
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentGradientBrush}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.primary /template/ Border#Chrome"><Setter Property="BoxShadow" Value="0 8 22 -8 #99FF4F8B"/></Style>
+    <Style Selector="Button.primary /template/ Border#Overlay"><Setter Property="Background" Value="White"/></Style>
+    <Style Selector="Button.primary:pointerover /template/ Border#Overlay"><Setter Property="Opacity" Value="0.2"/></Style>
+    <Style Selector="Button.primary:pressed /template/ Border#Overlay"><Setter Property="Opacity" Value="0.1"/></Style>
+    <Style Selector="Button.primary:pointerover /template/ Border#Chrome"><Setter Property="BoxShadow" Value="0 12 30 -8 #CCFF4F8B"/></Style>
+
+    <Style Selector="Button.soft"><Setter Property="Background" Value="{DynamicResource SubtleBrush}"/><Setter Property="BorderBrush" Value="Transparent"/></Style>
+    <Style Selector="Button.ghost"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/></Style>
+    <Style Selector="Button.danger">
+        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.icon">
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="MinWidth" Value="36"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+    </Style>
+    <Style Selector="Button.chip, ToggleButton.chip">
+        <Setter Property="CornerRadius" Value="999"/>
+        <Setter Property="Padding" Value="14,6"/>
+        <Setter Property="MinHeight" Value="32"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.chip.selected">
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <Style Selector="Button.chip.primary">
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentGradientBrush}"/>
+    </Style>
+    <Style Selector="Button.chip.danger">
+        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/>
+    </Style>
+    <Style Selector="Button.cta">
+        <Setter Property="Padding" Value="32,16"/>
+        <Setter Property="MinHeight" Value="56"/>
+        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="FontSize" Value="16"/>
+    </Style>
+
+    <!-- Navigation -->
+    <Style Selector="Button.nav">
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="14,10"/>
+        <Setter Property="MinHeight" Value="42"/>
+        <Setter Property="Margin" Value="0,2"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+    </Style>
+    <Style Selector="Button.nav c|Icon"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/></Style>
+    <Style Selector="Button.nav.active">
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.nav.active c|Icon"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></Style>
+    <Style Selector="Button.nav.active /template/ Border#Chrome"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/></Style>
+    <Style Selector="Button.nav.active /template/ Border#Bar"><Setter Property="Opacity" Value="1"/></Style>
+
+    <!-- Appearance switch -->
+    <Style Selector="ToggleButton.appearance">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border x:Name="Track" Width="72" Height="36" CornerRadius="18" Background="{DynamicResource SubtleBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"/>
+                    <c:Icon Data="{DynamicResource IconSun}" Width="14" Height="14" HorizontalAlignment="Left" Margin="11,0,0,0" Foreground="{DynamicResource MutedBrush}"/>
+                    <c:Icon Data="{DynamicResource IconMoon}" Width="14" Height="14" HorizontalAlignment="Right" Margin="0,0,11,0" Foreground="{DynamicResource MutedBrush}"/>
+                    <Border x:Name="Thumb" Width="30" Height="30" CornerRadius="15" HorizontalAlignment="Left" Margin="3,0,0,0"
+                            Background="{DynamicResource CalendarGradientBrush}" BoxShadow="0 4 12 -2 #66FF8A5C">
+                        <Panel>
+                            <c:Icon x:Name="SunGlyph" Data="{DynamicResource IconSun}" Width="16" Height="16" Foreground="White"/>
+                            <c:Icon x:Name="MoonGlyph" Data="{DynamicResource IconMoon}" Width="16" Height="16" Foreground="White" Opacity="0"/>
+                        </Panel>
+                    </Border>
+                    <Border x:Name="FocusRing" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" CornerRadius="20" Margin="-3" Opacity="0" IsHitTestVisible="False"/>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ToggleButton.appearance:checked">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+    <Style Selector="ToggleButton.appearance:pressed"><Setter Property="RenderTransform" Value="none"/></Style>
+    <Style Selector="ToggleButton.appearance /template/ Border#Thumb"><Setter Property="RenderTransform" Value="translateX(0px)"/></Style>
+    <Style Selector="ToggleButton.appearance:checked /template/ Border#Thumb">
+        <Setter Property="RenderTransform" Value="translateX(36px)"/>
+        <Setter Property="Background" Value="{DynamicResource EmailGradientBrush}"/>
+        <Setter Property="BoxShadow" Value="0 4 12 -2 #668F7CFF"/>
+    </Style>
+    <Style Selector="ToggleButton.appearance:checked /template/ c|Icon#SunGlyph"><Setter Property="Opacity" Value="0"/></Style>
+    <Style Selector="ToggleButton.appearance:checked /template/ c|Icon#MoonGlyph"><Setter Property="Opacity" Value="1"/></Style>
+    <Style Selector="ToggleButton.appearance:pointerover /template/ Border#Track"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Style>
+    <Style Selector="ToggleButton.appearance:focus-visible /template/ Border#FocusRing"><Setter Property="Opacity" Value="1"/></Style>
+    <Style Selector="ToggleButton.appearance:disabled"><Setter Property="Opacity" Value="0.45"/></Style>
+
+    <!-- Inputs -->
+    <Style Selector="TextBox">
+        <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="12,9"/>
+        <Setter Property="MinHeight" Value="40"/>
+    </Style>
+    <Style Selector="ComboBox">
+        <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="12,8"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="CheckBox"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/></Style>
+
+    <!-- Lists -->
+    <Style Selector="ListBox">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style Selector="ListBoxItem">
+        <Setter Property="Padding" Value="12,10"/>
+        <Setter Property="Margin" Value="0,2"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border x:Name="Chrome" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="{TemplateBinding CornerRadius}"/>
+                    <Border x:Name="Bar" Width="3" Height="20" CornerRadius="2" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0,0,0"
+                            Background="{DynamicResource AccentGradientBrush}" Opacity="0" IsHitTestVisible="False"/>
+                    <ContentPresenter x:Name="ContentHost" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ListBoxItem:pointerover /template/ Border#Chrome"><Setter Property="Background" Value="{DynamicResource SubtleBrush}"/></Style>
+    <Style Selector="ListBoxItem:selected /template/ Border#Chrome">
+        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ Border#Bar"><Setter Property="Opacity" Value="1"/></Style>
+    <Style Selector="ListBoxItem:focus-visible /template/ Border#Chrome"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Style>
+
+    <!-- Tabs -->
+    <Style Selector="TabControl.studio-tabs">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style Selector="TabControl.studio-tabs /template/ ItemsPresenter#PART_ItemsPresenter"><Setter Property="Margin" Value="0,0,0,12"/></Style>
+    <Style Selector="TabItem">
+        <Setter Property="FontSize" Value="13.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        <Setter Property="Padding" Value="16,9"/>
+        <Setter Property="Margin" Value="0,0,6,0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border x:Name="Chrome" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="12"/>
+                    <ContentPresenter x:Name="TabHeader" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                      Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}"
+                                      HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="TabItem:pointerover /template/ Border#Chrome"><Setter Property="Background" Value="{DynamicResource SubtleBrush}"/></Style>
+    <Style Selector="TabItem:selected"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></Style>
+    <Style Selector="TabItem:selected /template/ Border#Chrome">
+        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <Style Selector="TabItem:focus-visible /template/ Border#Chrome"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Style>
+
+    <!-- Surfaces -->
+    <Style Selector="Border.glass">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="24"/>
+        <Setter Property="Padding" Value="22"/>
+        <Setter Property="BoxShadow" Value="0 18 44 -22 #55150A38"/>
+    </Style>
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="20"/>
+        <Setter Property="Padding" Value="20"/>
+        <Setter Property="BoxShadow" Value="0 14 36 -20 #55150A38"/>
+    </Style>
+    <Style Selector="Border.tile">
+        <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
+        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Padding" Value="14"/>
+    </Style>
+    <Style Selector="Border.code">
+        <Setter Property="Background" Value="{DynamicResource SurfaceSolidBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Padding" Value="16"/>
+    </Style>
+    <Style Selector="Border.divider">
+        <Setter Property="Height" Value="1"/>
+        <Setter Property="Background" Value="{DynamicResource BorderBrush}"/>
+    </Style>
+
+    <Style Selector="Border.chip">
+        <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
+        <Setter Property="CornerRadius" Value="999"/>
+        <Setter Property="Padding" Value="11,5"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+    <Style Selector="Border.chip TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
+    </Style>
+    <Style Selector="Border.chip.live"><Setter Property="Background" Value="{DynamicResource PositiveSoftBrush}"/></Style>
+    <Style Selector="Border.chip.live TextBlock"><Setter Property="Foreground" Value="{DynamicResource PositiveBrush}"/></Style>
+    <Style Selector="Border.chip.accent"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/></Style>
+    <Style Selector="Border.chip.accent TextBlock"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></Style>
+    <Style Selector="Border.chip.violet"><Setter Property="Background" Value="{DynamicResource SecondarySoftBrush}"/></Style>
+    <Style Selector="Border.chip.violet TextBlock"><Setter Property="Foreground" Value="{DynamicResource SecondaryBrush}"/></Style>
+    <Style Selector="Border.chip.danger"><Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/></Style>
+    <Style Selector="Border.chip.danger TextBlock"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/></Style>
+
+    <Style Selector="Border.dot">
+        <Setter Property="Width" Value="8"/>
+        <Setter Property="Height" Value="8"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Background" Value="{DynamicResource MutedBrush}"/>
+        <Setter Property="Opacity" Value="0.45"/>
+    </Style>
+    <Style Selector="Border.dot.live">
+        <Setter Property="Background" Value="{DynamicResource PositiveBrush}"/>
+        <Setter Property="Opacity" Value="1"/>
+        <Setter Property="BoxShadow" Value="0 0 10 1 #667DF2BA"/>
+    </Style>
+    <Style Selector="Border.dot.done"><Setter Property="Background" Value="{DynamicResource PositiveBrush}"/><Setter Property="Opacity" Value="1"/></Style>
+    <Style Selector="Border.dot.current"><Setter Property="Background" Value="{DynamicResource AccentBrush}"/><Setter Property="Opacity" Value="1"/></Style>
+    <Style Selector="Border.dot.failed"><Setter Property="Background" Value="{DynamicResource DangerBrush}"/><Setter Property="Opacity" Value="1"/></Style>
+
+    <Style Selector="Border.studio-tile">
+        <Setter Property="Background" Value="{DynamicResource EmailGradientBrush}"/>
+        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="Width" Value="52"/>
+        <Setter Property="Height" Value="52"/>
+        <Setter Property="BoxShadow" Value="0 10 24 -8 #668F7CFF"/>
+    </Style>
+    <Style Selector="Border.studio-tile[Tag=database]">
+        <Setter Property="Background" Value="{DynamicResource DatabaseGradientBrush}"/>
+        <Setter Property="BoxShadow" Value="0 10 24 -8 #6622D6A0"/>
+    </Style>
+    <Style Selector="Border.studio-tile[Tag=calendar]">
+        <Setter Property="Background" Value="{DynamicResource CalendarGradientBrush}"/>
+        <Setter Property="BoxShadow" Value="0 10 24 -8 #66FF8A5C"/>
+    </Style>
+    <Style Selector="Border.studio-tile.small">
+        <Setter Property="Width" Value="40"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="CornerRadius" Value="14"/>
+    </Style>
+    <Style Selector="Border.studio-tile > c|Icon">
+        <Setter Property="Data" Value="{DynamicResource IconMail}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Border.studio-tile.small > c|Icon">
+        <Setter Property="Width" Value="20"/>
+        <Setter Property="Height" Value="20"/>
+    </Style>
+    <Style Selector="Border.studio-tile[Tag=database] > c|Icon"><Setter Property="Data" Value="{DynamicResource IconDatabase}"/></Style>
+    <Style Selector="Border.studio-tile[Tag=calendar] > c|Icon"><Setter Property="Data" Value="{DynamicResource IconCalendar}"/></Style>
+
+    <Style Selector="Border.step-badge">
+        <Setter Property="Width" Value="22"/>
+        <Setter Property="Height" Value="22"/>
+        <Setter Property="CornerRadius" Value="11"/>
+        <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
+    </Style>
+    <Style Selector="Border.step-badge.current"><Setter Property="Background" Value="{DynamicResource AccentGradientBrush}"/></Style>
+    <Style Selector="Border.step-badge.done"><Setter Property="Background" Value="{DynamicResource PositiveSoftBrush}"/></Style>
+    <Style Selector="Border.step-badge TextBlock">
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Border.step-badge.current TextBlock"><Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/></Style>
+    <Style Selector="Border.step-badge.done TextBlock"><Setter Property="IsVisible" Value="False"/></Style>
+
+    <Style Selector="Border.step-track">
+        <Setter Property="Height" Value="6"/>
+        <Setter Property="CornerRadius" Value="3"/>
+        <Setter Property="Background" Value="{DynamicResource SubtleBrush}"/>
+    </Style>
+    <Style Selector="Border.step-track.done, Border.step-track.current"><Setter Property="Background" Value="{DynamicResource AccentGradientBrush}"/></Style>
+    <Style Selector="Border.step-track.current"><Setter Property="Opacity" Value="0.55"/></Style>
+
+    <!-- Typography -->
+    <Style Selector="TextBlock.eyebrow">
+        <Setter Property="FontSize" Value="10.5"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="LetterSpacing" Value="1.4"/>
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        <Setter Property="TextWrapping" Value="NoWrap"/>
+    </Style>
+    <Style Selector="TextBlock.eyebrow.accent"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></Style>
+    <Style Selector="TextBlock.display">
+        <Setter Property="FontSize" Value="34"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="LineHeight" Value="40"/>
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+    </Style>
+    <Style Selector="TextBlock.title">
+        <Setter Property="FontSize" Value="26"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+    </Style>
+    <Style Selector="TextBlock.section-title">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="17"/>
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+    </Style>
+    <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/></Style>
+    <Style Selector="TextBlock.hint">
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style Selector="TextBlock.field-label">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+        <Setter Property="Margin" Value="0,12,0,6"/>
+    </Style>
+    <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
+        <Setter Property="FontFamily" Value="Cascadia Mono, Menlo, Consolas, monospace"/>
+        <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style Selector="TextBlock.nowrap">
+        <Setter Property="TextWrapping" Value="NoWrap"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+
+    <!-- Motion. Everything below is skipped when Reduce motion is on. -->
+    <Style Selector=":is(Window).reduced-motion Button, :is(Window).reduced-motion ToggleButton">
+        <Setter Property="Transitions" Value="{x:Null}"/>
+    </Style>    <Style Selector=":is(Window):not(.reduced-motion) Button, :is(Window):not(.reduced-motion) ToggleButton">
+        <Setter Property="Transitions">
+            <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="CubicEaseOut"/></Transitions>
+        </Setter>
+    </Style>
+    <Style Selector=":is(Window):not(.reduced-motion) Button /template/ Border#Overlay, :is(Window):not(.reduced-motion) ToggleButton /template/ Border#Overlay">
+        <Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.15"/></Transitions></Setter>
+    </Style>
+    <Style Selector=":is(Window):not(.reduced-motion) Button /template/ Border#Chrome, :is(Window):not(.reduced-motion) ToggleButton /template/ Border#Chrome">
+        <Setter Property="Transitions"><Transitions><BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.2"/></Transitions></Setter>
+    </Style>
+    <Style Selector=":is(Window):not(.reduced-motion) Button.nav /template/ Border#Bar, :is(Window):not(.reduced-motion) ListBoxItem /template/ Border#Bar">
+        <Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.2"/></Transitions></Setter>
+    </Style>
+    <Style Selector=":is(Window):not(.reduced-motion) c|ArcGauge">
+        <Setter Property="Transitions">
+            <Transitions><DoubleTransition Property="{x:Static c:ArcGauge.ValueProperty}" Duration="0:0:0.7" Easing="CubicEaseOut"/></Transitions>
+        </Setter>
+    </Style>
+    <Style Selector=":is(Window):not(.reduced-motion) ToggleButton.appearance /template/ Border#Thumb">
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.32" Easing="CubicEaseOut"/>
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector=":is(Window):not(.reduced-motion) ToggleButton.appearance /template/ c|Icon">
+        <Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.2"/></Transitions></Setter>
+    </Style>
+    <Style Selector=":is(Window):not(.reduced-motion) TabControl.studio-tabs">
+        <Setter Property="PageTransition"><CrossFade Duration="0:0:0.18"/></Setter>
+    </Style>
+    <Style Selector=":is(Window):not(.reduced-motion) Border.step-track">
+        <Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.3"/></Transitions></Setter>
+    </Style>
+
+    <Style Selector=":is(Window):not(.reduced-motion) :is(UserControl).page">
+        <Style.Animations>
+            <Animation Duration="0:0:0.45" Easing="CubicEaseOut" FillMode="Backward">
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="RenderTransform" Value="translateY(18px)"/></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="RenderTransform" Value="translateY(0px)"/></KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector=":is(Window):not(.reduced-motion) Border.revealed, :is(Window):not(.reduced-motion) ScrollViewer.revealed, :is(Window):not(.reduced-motion) StackPanel.revealed">
+        <Style.Animations>
+            <Animation Duration="0:0:0.28" Easing="CubicEaseOut" FillMode="Backward">
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="RenderTransform" Value="translateY(10px)"/></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="RenderTransform" Value="translateY(0px)"/></KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector=":is(Window):not(.reduced-motion) Border.dot.live">
+        <Style.Animations>
+            <Animation Duration="0:0:1.8" IterationCount="Infinite" Easing="SineEaseInOut">
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+                <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.4"/></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector=":is(Window):not(.reduced-motion) Border.listening">
+        <Style.Animations>
+            <Animation Duration="0:0:1.6" IterationCount="Infinite" Easing="SineEaseInOut">
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1"/><Setter Property="RenderTransform" Value="scale(1)"/></KeyFrame>
+                <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.45"/><Setter Property="RenderTransform" Value="scale(0.7)"/></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="RenderTransform" Value="scale(1)"/></KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector=":is(Window):not(.reduced-motion) Border.radar-ring">
+        <Style.Animations>
+            <Animation Duration="0:0:2.4" IterationCount="Infinite" Easing="CubicEaseOut">
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.7"/><Setter Property="RenderTransform" Value="scale(0.35)"/></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0"/><Setter Property="RenderTransform" Value="scale(1)"/></KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector=":is(Window):not(.reduced-motion) Border.radar-ring.late">
+        <Style.Animations>
+            <Animation Duration="0:0:2.4" Delay="0:0:1.2" IterationCount="Infinite" Easing="CubicEaseOut">
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.7"/><Setter Property="RenderTransform" Value="scale(0.35)"/></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0"/><Setter Property="RenderTransform" Value="scale(1)"/></KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector=":is(Window):not(.reduced-motion) Border.pop">
+        <Style.Animations>
+            <Animation Duration="0:0:0.7" Easing="CubicEaseOut" FillMode="Backward">
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="RenderTransform" Value="scale(0.4)"/></KeyFrame>
+                <KeyFrame Cue="60%"><Setter Property="Opacity" Value="1"/><Setter Property="RenderTransform" Value="scale(1.12)"/></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="RenderTransform" Value="scale(1)"/></KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector=":is(Window):not(.reduced-motion) Border.studio-card">
+        <Setter Property="Transitions">
+            <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CubicEaseOut"/></Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.studio-card:pointerover"><Setter Property="RenderTransform" Value="translateY(-3px)"/></Style>
+    <Style Selector=":is(Window).reduced-motion Border.studio-card:pointerover"><Setter Property="RenderTransform" Value="none"/></Style>
+</Styles>

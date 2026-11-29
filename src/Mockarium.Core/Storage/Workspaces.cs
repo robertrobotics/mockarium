@@ -220,6 +220,17 @@ public sealed partial class MockariumStore
         }
     }
 
+    public bool HasExecutionEvent(string workspaceId, string serverName)
+    {
+        lock (_gate)
+        {
+            GetWorkspace(workspaceId);
+            return Query(
+                "SELECT 1 FROM execution_events WHERE workspace_id = $workspace AND server_name = $server LIMIT 1",
+                row => row.GetInt32(0), ("$workspace", workspaceId), ("$server", serverName)).Count > 0;
+        }
+    }
+
     public IReadOnlyList<ExecutionEvent> ListEvents(string workspaceId, int limit = 100)
     {
         if (limit is < 1 or > 1000) throw new ArgumentOutOfRangeException(nameof(limit));

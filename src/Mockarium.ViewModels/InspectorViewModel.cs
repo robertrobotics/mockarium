@@ -106,7 +106,22 @@ public sealed partial class InspectorViewModel(
         await Task.CompletedTask;
     }
 
+    internal event EventHandler? Changed;
+
+    internal IReadOnlyList<ExecutionEvent> Recent(int count)
+    {
+        if (_workspaceId is null) return [];
+        _hidden.TryGetValue(_workspaceId, out var hidden);
+        return _events.Where(entry => hidden?.Contains(entry.Id) != true).Take(count).ToArray();
+    }
+
     private void ApplyFilters()
+    {
+        ApplyFiltersCore();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void ApplyFiltersCore()
     {
         var selectedId = SelectedEvent?.Id;
         Events.Clear();

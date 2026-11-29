@@ -4,17 +4,20 @@
              xmlns:views="using:Mockarium.Desktop.Views"
              xmlns:vm="using:Mockarium.ViewModels"
              xmlns:core="using:Mockarium.Core"
+             xmlns:c="using:Mockarium.Desktop.Controls"
              x:DataType="vm:DatabaseStudioViewModel">
     <StackPanel>
-        <views:StudioHeader/>
+        <views:StudioHeader Margin="0,0,0,14"/>
         <TabControl Classes="studio-tabs" IsVisible="{Binding IsConfigured}">
             <TabItem Header="Records">
                 <Grid Margin="0,10" ColumnDefinitions="*,1.4*">
                     <Border Classes="card" Margin="0,0,12,0" VerticalAlignment="Top">
                     <StackPanel>
-                        <TextBlock Text="DATA BROWSER" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="Bold"/>
+                        <TextBlock Text="DATA BROWSER" Classes="eyebrow accent"/>
                         <DockPanel Margin="0,5,0,10">
-                            <Button DockPanel.Dock="Right" Content="+ New" Command="{Binding NewRecordCommand}" AutomationProperties.Name="New record" Padding="8,4"/>
+                            <Button DockPanel.Dock="Right" Classes="soft" Command="{Binding NewRecordCommand}" AutomationProperties.Name="New record" Padding="12,5" MinHeight="32">
+                                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Data="{DynamicResource IconPlus}" Width="14" Height="14" Thickness="2.4"/><TextBlock Text="New"/></StackPanel>
+                            </Button>
                             <TextBlock Text="Records" Classes="section-title" FontSize="21"/>
                         </DockPanel>
                         <TextBlock Text="Browse table" Classes="field-label"/>
@@ -31,12 +34,12 @@
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
-                        <Button Content="Refresh records" Command="{Binding RefreshCommand}" Margin="0,10,0,0"/>
+                        <Button Content="Refresh records" Classes="soft" Command="{Binding RefreshCommand}" Margin="0,10,0,0" HorizontalAlignment="Left"/>
                     </StackPanel>
                     </Border>
                     <Border Grid.Column="1" Classes="card" VerticalAlignment="Top">
                     <StackPanel>
-                        <TextBlock Text="RECORD EDITOR" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="Bold"/>
+                        <TextBlock Text="RECORD EDITOR" Classes="eyebrow accent"/>
                         <TextBlock Text="{Binding SelectedTable.Label, StringFormat='Record in {0}'}" Classes="section-title" FontSize="21" Margin="0,5"/>
                         <TextBlock Text="Choose a row to edit it, or use New for a blank record. For relationships, enter the ID shown under the target record." Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,8"/>
                         <ItemsControl ItemsSource="{Binding RecordFields}">
@@ -61,32 +64,32 @@
                 </Grid>
             </TabItem>
             <TabItem Header="Model designer">
-                <Grid Margin="12" ColumnDefinitions="*,*,1.35*">
-                    <StackPanel Margin="0,0,12,0">
+                <Grid Margin="0,10" ColumnDefinitions="*,*,1.35*">
+                    <Border Classes="card" Margin="0,0,12,0" VerticalAlignment="Top"><StackPanel>
                         <TextBlock Text="Tables" Classes="section-title" Margin="0,0,0,10"/>
                         <ListBox ItemsSource="{Binding Tables}" SelectedItem="{Binding SelectedTable}" AutomationProperties.Name="Model tables" MinHeight="220">
                             <ListBox.ItemTemplate><DataTemplate x:DataType="vm:TableEditorViewModel"><TextBlock Text="{Binding Label}"/></DataTemplate></ListBox.ItemTemplate>
                         </ListBox>
                         <UniformGrid Columns="2" Margin="0,8,0,0">
-                            <Button Content="Add table" Command="{Binding AddTableCommand}" Margin="0,0,4,0"/>
+                            <Button Content="Add table" Classes="soft" Command="{Binding AddTableCommand}" Margin="0,0,4,0"/>
                             <Button Content="Remove" Command="{Binding RemoveTableCommand}" AutomationProperties.Name="Remove table" Classes="danger"/>
                         </UniformGrid>
                         <TextBlock Text="Table label" Classes="field-label"/>
                         <TextBox Text="{Binding SelectedTable.Label, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Table label"/>
                         <TextBlock Text="Table name" Classes="field-label"/>
                         <TextBox Text="{Binding SelectedTable.Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Table name"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                    </StackPanel></Border>
+                    <Border Grid.Column="1" Classes="card" Margin="0,0,12,0" VerticalAlignment="Top"><StackPanel>
                         <TextBlock Text="Fields" Classes="section-title" Margin="0,0,0,10"/>
                         <ListBox ItemsSource="{Binding SelectedTable.Fields}" SelectedItem="{Binding SelectedField}" AutomationProperties.Name="Table fields" MinHeight="220">
                             <ListBox.ItemTemplate><DataTemplate x:DataType="vm:FieldEditorViewModel"><TextBlock Text="{Binding Label}"/></DataTemplate></ListBox.ItemTemplate>
                         </ListBox>
                         <UniformGrid Columns="2" Margin="0,8,0,0">
-                            <Button Content="Add field" Command="{Binding AddFieldCommand}" Margin="0,0,4,0"/>
+                            <Button Content="Add field" Classes="soft" Command="{Binding AddFieldCommand}" Margin="0,0,4,0"/>
                             <Button Content="Remove" Command="{Binding RemoveFieldCommand}" AutomationProperties.Name="Remove field" Classes="danger"/>
                         </UniformGrid>
-                    </StackPanel>
-                    <StackPanel Grid.Column="2">
+                    </StackPanel></Border>
+                    <Border Grid.Column="2" Classes="card" VerticalAlignment="Top"><StackPanel>
                         <TextBlock Text="Field details" Classes="section-title"/>
                         <TextBlock Text="The label appears in the editor. The name is the key your agent uses." Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0"/>
                         <TextBlock Text="Label" Classes="field-label"/>
@@ -100,7 +103,7 @@
                         <CheckBox Content="Required" IsChecked="{Binding SelectedField.Required}" Margin="0,12,0,0"/>
                         <Button Content="Save model changes" Command="{Binding SaveModelCommand}" Classes="primary" HorizontalAlignment="Left" Margin="0,18,0,0"/>
                         <TextBlock Text="Save model changes before starting or stopping the server." Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,0"/>
-                    </StackPanel>
+                    </StackPanel></Border>
                 </Grid>
             </TabItem>
         </TabControl>
