@@ -11,7 +11,9 @@ The root [solution](../Mockarium.slnx) groups application projects under
   commands, draft tracking, and cross-studio application state.
 - **Mockarium.Wpf** is the Windows WPF client.
 - **Mockarium.Desktop** is the Avalonia client for macOS and Linux.
-- **Mockarium.Tests** covers storage, view-model behavior, MCP calls, and
+- **Mockarium.Api** is the headless loopback REST interface for scripted application
+  management, using the same core store and MCP runtime as the clients.
+- **Mockarium.Tests** covers storage, view-model behavior, REST setup, MCP calls, and
   headless Avalonia interactions.
 
 Both desktop clients reference the same view models and core services. UI
@@ -51,6 +53,36 @@ explicit `null` values while improving compatibility with schema consumers.
 
 Servers operate only on simulated local data. The application does not send
 workspace data to external services.
+
+### Scripted application management
+
+`Mockarium.Api` hosts minimal APIs on `127.0.0.1:5150` (configurable with
+`--Port`). Its service layer maps dedicated REST DTOs to shared storage
+operations across workspaces, all studios, application settings and execution
+history. `ApplicationService` owns common workspace/studio lifecycle operations;
+Email, Database and Calendar services own their DTO mappings and data operations.
+Custom database creation atomically stores a validated model and server
+configuration without starter records. Other studio creation uses existing
+starter fixtures. All operations reuse desktop/MCP validation and relationship
+constraints; DTO dates use `DateTimeOffset` and persisted instants remain UTC.
+API-created workspaces become active through the existing workspace operation.
+
+The API uses the default application database unless `--DatabasePath` is
+specified. Run it instead of the desktop client while setting up data, because
+UI drafts and listener lifecycle belong to each process. API shutdown disposes
+its MCP runtime before its store. MCP listener status reports only listeners
+owned by that process, not listeners started by another application instance.
+Common studio start/stop/reset and workspace deletion serialize through a
+lifecycle gate, including the existing database start/stop routes. Workspace
+deletion stops its listeners before removing data. Starter resets preserve
+history, whereas workspace deletion removes history with the workspace.
+
+Browser-origin and foreign-host requests are rejected; no CORS or remote
+authentication is enabled. OpenAPI is served at `/openapi/v1.json`. Validation,
+missing resources and conflicts produce Problem Details with 400, 404 and 409
+respectively; unexpected failures use the centralized exception middleware.
+Both desktop overviews advertise the application-wide API with startup
+instructions. Studio headers do not contain API-specific notices.
 
 ## UI and drafts
 

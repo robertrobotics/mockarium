@@ -1,0 +1,93 @@
+@baseUrl = http://127.0.0.1:5150
+@workspaceId = replace-with-created-workspace-id
+@recordId = replace-with-created-record-id
+
+### OpenAPI specification
+GET {{baseUrl}}/openapi/v1.json
+
+### List workspaces
+GET {{baseUrl}}/api/workspaces
+
+### Create a workspace; use its returned id above
+POST {{baseUrl}}/api/workspaces
+Content-Type: application/json
+
+{"name":"Scripted database"}
+
+### Get workspace
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}
+
+### Create an empty custom database (one per workspace)
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/database
+Content-Type: application/json
+
+{
+  "tables": [
+    {
+      "id": "companies",
+      "name": "companies",
+      "label": "Companies",
+      "fields": [
+        {"id":"company_name","name":"name","label":"Name","type":"text","required":true}
+      ]
+    }
+  ]
+}
+
+### Get database and listener status
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/database
+
+### Read schema
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/database/model
+
+### Replace schema, preserving records
+PUT {{baseUrl}}/api/workspaces/{{workspaceId}}/database/model
+Content-Type: application/json
+
+{
+  "tables": [
+    {
+      "id":"companies","name":"companies","label":"Companies",
+      "fields": [
+        {"id":"company_name","name":"name","label":"Name","type":"text","required":true},
+        {"id":"active","name":"active","label":"Active","type":"boolean","required":false}
+      ]
+    }
+  ]
+}
+
+### Create a record; use its returned id above
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/database/tables/companies/records
+Content-Type: application/json
+
+{"values":{"name":"Northstar Labs","active":true}}
+
+### List records
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/database/tables/companies/records
+
+### Get record
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/database/tables/companies/records/{{recordId}}
+
+### Replace all record values (not a partial update)
+PUT {{baseUrl}}/api/workspaces/{{workspaceId}}/database/tables/companies/records/{{recordId}}
+Content-Type: application/json
+
+{"values":{"name":"Northstar Labs","active":false}}
+
+### Start MCP listener; connect the agent to the returned endpoint
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/database/start
+
+### Stop MCP listener
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/database/stop
+
+### Delete record
+DELETE {{baseUrl}}/api/workspaces/{{workspaceId}}/database/tables/companies/records/{{recordId}}
+
+### Missing record returns 404 Problem Details
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/database/tables/companies/records/missing
+
+### Missing required name returns 400 Problem Details
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/database/tables/companies/records
+Content-Type: application/json
+
+{"values":{}}

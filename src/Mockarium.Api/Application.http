@@ -1,0 +1,72 @@
+@baseUrl = http://127.0.0.1:5150
+@workspaceId = replace-with-created-workspace-id
+@type = email
+
+### OpenAPI
+GET {{baseUrl}}/openapi/v1.json
+
+### Application settings
+GET {{baseUrl}}/api/settings
+
+### Replace appearance and motion preferences
+PUT {{baseUrl}}/api/settings
+Content-Type: application/json
+
+{"nightMode":false,"reduceMotion":true}
+
+### List workspaces
+GET {{baseUrl}}/api/workspaces
+
+### Create workspace; copy returned id above
+POST {{baseUrl}}/api/workspaces
+Content-Type: application/json
+
+{"name":"Scripted application"}
+
+### Read workspace
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}
+
+### Rename workspace
+PUT {{baseUrl}}/api/workspaces/{{workspaceId}}
+Content-Type: application/json
+
+{"name":"Scripted project"}
+
+### Select workspace for next desktop launch
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/select
+
+### List configured studios
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/studios
+
+### Create a studio with starter data; repeat with database and calendar
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/studios
+Content-Type: application/json
+
+{"type":"{{type}}"}
+
+### Get studio status
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/studios/{{type}}
+
+### Start studio MCP listener; connect the agent to returned endpoint
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/studios/{{type}}/start
+
+### Stop studio MCP listener
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/studios/{{type}}/stop
+
+### Restore starter data (destructive; history retained)
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/studios/{{type}}/reset
+
+### Read captured agent executions
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/executions?limit=100
+
+### Missing workspace produces 404 Problem Details
+GET {{baseUrl}}/api/workspaces/missing
+
+### Invalid studio type produces 400 Problem Details
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/studios
+Content-Type: application/json
+
+{"type":"unknown"}
+
+### Delete workspace and all data (destructive; stops this process's listeners)
+DELETE {{baseUrl}}/api/workspaces/{{workspaceId}}

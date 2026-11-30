@@ -141,7 +141,12 @@ public sealed partial class MockariumStore
             return ListServers(workspaceId).FirstOrDefault(server => server.Id == serverId);
     }
 
-    public MockServer AddServer(string workspaceId, string type)
+    public MockServer AddServer(string workspaceId, string type) => AddServerCore(workspaceId, type, null);
+
+    public MockServer AddDatabase(string workspaceId, DatabaseModel model) =>
+        AddServerCore(workspaceId, "database", ValidateModel(model));
+
+    private MockServer AddServerCore(string workspaceId, string type, DatabaseModel? databaseModel)
     {
         lock (_gate)
         {
@@ -168,7 +173,11 @@ public sealed partial class MockariumStore
                 switch (type)
                 {
                     case "email": SeedEmail(workspaceId); break;
-                    case "database": SeedDatabase(workspaceId); break;
+                    case "database":
+                        if (databaseModel is null) SeedDatabase(workspaceId);
+                        else Execute("INSERT INTO database_models (workspace_id, model_json) VALUES ($workspace, $model)",
+                            ("$workspace", workspaceId), ("$model", MockariumJson.Serialize(databaseModel)));
+                        break;
                     case "calendar": SeedCalendar(workspaceId); break;
                 }
             });

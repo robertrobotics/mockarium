@@ -52,6 +52,20 @@
             </StackPanel>
         </Border>
         </Grid>
+        <Expander x:Name="RestApiInformation" Header="REST API available - automate Mockarium"
+                  AutomationProperties.Name="REST API available - automate Mockarium"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                  Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource InkBrush}" Padding="12" Margin="0,0,0,22">
+            <StackPanel Margin="0,8,0,0">
+                <TextBlock Text="Manage workspaces, Email, Database and Calendar from scripts. The local REST API also exposes studio MCP start/stop, starter-data resets, preferences and execution history." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
+                <TextBlock Text="The API is a separate headless host, not started automatically by this app. Close the desktop app, then run this command from the source repository root:" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                <TextBox Text="dotnet run --project src/Mockarium.Api -- --Port 5150" IsReadOnly="True" Margin="0,8,0,0"
+                         AutomationProperties.Name="REST API startup command" FontFamily="Consolas" TextWrapping="Wrap"/>
+                <TextBlock Text="Default address: http://127.0.0.1:5150" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                <TextBlock Text="OpenAPI: http://127.0.0.1:5150/openapi/v1.json" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                <TextBlock Text="Uses the same saved data as this app. Add --DatabasePath /absolute/path/to/test.sqlite for an isolated store. See the README and HTTP examples in the API project." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            </StackPanel>
+        </Expander>
         <DockPanel Margin="0,0,0,14">
             <TextBlock Text="Studio collection" Style="{StaticResource SectionTitle}" FontSize="22"/>
             <TextBlock DockPanel.Dock="Right" Text="LOCAL MOCK SERVICES" Foreground="{DynamicResource MutedBrush}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>

@@ -1,0 +1,90 @@
+@baseUrl = http://127.0.0.1:5150
+@workspaceId = replace-with-created-workspace-id
+@personId = replace-with-created-person-id
+@eventId = replace-with-created-event-id
+
+### First create a calendar studio with POST /api/workspaces/{workspaceId}/studios
+### Read complete calendar
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/calendar
+
+### Read owner and simulated clock
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/calendar/profile
+
+### Replace owner, working hours and clock
+PUT {{baseUrl}}/api/workspaces/{{workspaceId}}/calendar/profile
+Content-Type: application/json
+
+{
+  "name":"Calendar owner","email":"owner@example.test","timeZone":"Europe/Warsaw",
+  "workStart":"08:00","workEnd":"16:00","currentTime":"2026-11-30T11:00:00+01:00"
+}
+
+### List people
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/calendar/people
+
+### Create participant
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/calendar/people
+Content-Type: application/json
+
+{
+  "name":"Sam","email":"sam@example.test","company":"Simulated company",
+  "timeZone":"Europe/London","workStart":"09:00","workEnd":"17:00"
+}
+
+### Read participant
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/calendar/people/{{personId}}
+
+### Replace participant (email changes also update their events)
+PUT {{baseUrl}}/api/workspaces/{{workspaceId}}/calendar/people/{{personId}}
+Content-Type: application/json
+
+{
+  "name":"Sam Rivera","email":"sam@example.test","company":"Simulated company",
+  "timeZone":"Europe/London","workStart":"09:00","workEnd":"17:30"
+}
+
+### Create simulated event (no real invitations)
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/calendar/events
+Content-Type: application/json
+
+{
+  "title":"Scripted meeting","description":"Created through REST","location":"Simulated room",
+  "startAt":"2026-12-01T11:00:00+01:00","endAt":"2026-12-01T12:00:00+01:00",
+  "organizerEmail":"sam@example.test",
+  "attendees":[{"email":"owner@example.test","response":"accepted"}],"status":"confirmed"
+}
+
+### Search overlapping events
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/calendar/events?from=2026-12-01T09:00:00Z&to=2026-12-01T12:00:00Z&query=Scripted&includeCancelled=true
+
+### Read event
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/calendar/events/{{eventId}}
+
+### Replace event, including invitation responses
+PUT {{baseUrl}}/api/workspaces/{{workspaceId}}/calendar/events/{{eventId}}
+Content-Type: application/json
+
+{
+  "title":"Rescheduled meeting","description":"Updated through REST","location":"Simulated room",
+  "startAt":"2026-12-01T12:00:00+01:00","endAt":"2026-12-01T13:00:00+01:00",
+  "organizerEmail":"sam@example.test",
+  "attendees":[{"email":"owner@example.test","response":"tentative"}],"status":"confirmed"
+}
+
+### Delete event before deleting its organizer
+DELETE {{baseUrl}}/api/workspaces/{{workspaceId}}/calendar/events/{{eventId}}
+
+### Delete participant
+DELETE {{baseUrl}}/api/workspaces/{{workspaceId}}/calendar/people/{{personId}}
+
+### Missing event returns 404
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/calendar/events/missing
+
+### Invalid event interval returns 400
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/calendar/events
+Content-Type: application/json
+
+{
+  "title":"Invalid","startAt":"2026-12-01T11:00:00Z","endAt":"2026-12-01T10:00:00Z",
+  "organizerEmail":"owner@example.test"
+}

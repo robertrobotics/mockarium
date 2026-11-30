@@ -62,6 +62,21 @@
             </Border>
         </Grid>
 
+        <Expander x:Name="RestApiInformation" Header="REST API available - automate Mockarium"
+                  AutomationProperties.Name="REST API available - automate Mockarium"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                  Background="{DynamicResource SurfaceBrush}" CornerRadius="14" Padding="12">
+            <StackPanel Margin="0,8,0,0" Spacing="8">
+                <TextBlock Text="Manage workspaces, Email, Database and Calendar from scripts. The local REST API also exposes studio MCP start/stop, starter-data resets, preferences and execution history." Classes="muted" TextWrapping="Wrap"/>
+                <TextBlock Text="The API is a separate headless host, not started automatically by this app. Close the desktop app, then run this command from the source repository root:" TextWrapping="Wrap"/>
+                <TextBox Text="dotnet run --project src/Mockarium.Api -- --Port 5150" IsReadOnly="True"
+                         AutomationProperties.Name="REST API startup command" Classes="mono" TextWrapping="Wrap"/>
+                <TextBlock Text="Default address: http://127.0.0.1:5150" Classes="muted" TextWrapping="Wrap"/>
+                <TextBlock Text="OpenAPI: http://127.0.0.1:5150/openapi/v1.json" Classes="muted" TextWrapping="Wrap"/>
+                <TextBlock Text="Uses the same saved data as this app. Add --DatabasePath /absolute/path/to/test.sqlite for an isolated store. See the README and HTTP examples in the API project." Classes="muted" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Expander>
+
         <DockPanel>
             <TextBlock DockPanel.Dock="Right" Text="LOCAL MOCK SERVICES" Classes="eyebrow" VerticalAlignment="Center"/>
             <TextBlock Text="Your studios" Classes="section-title" FontSize="21"/>

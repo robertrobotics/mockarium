@@ -121,6 +121,137 @@ hours, invitations, and a simulated clock. Use **Agenda** to set precise times
 without dragging. No real invitations are sent. [Preview the week planner](docs/media/calendar-planner.png) ·
 [night mode](docs/media/calendar-planner-night.png).
 
+## Scripted application setup (REST API)
+
+The REST API manages workspaces and all three studios: **Email, Database and
+Calendar**. It also exposes application preferences, captured agent executions,
+and studio MCP lifecycle and starter-data resets. The **Overview** shows startup
+instructions under **REST API available - automate Mockarium**, even before a
+workspace exists.
+
+Run the separate headless API from the source repository root:
+
+```sh
+dotnet run --project src/Mockarium.Api -- --Port 5150
+```
+
+It binds only to `127.0.0.1`. It uses the same persisted SQLite database as the
+desktop clients by default. Close the desktop app before scripted setup to avoid
+stale editor drafts or independent MCP listeners. To use an isolated store, add
+`--DatabasePath /absolute/path/to/test.sqlite`. API and MCP listeners stop when
+the API process exits; data survives restarts.
+
+Create a workspace and configure all studios using `curl` and `jq`:
+
+```sh
+api=http://127.0.0.1:5150/api
+workspace=$(curl --fail-with-body -sS "$api/workspaces" \
+  -H 'Content-Type: application/json' -d '{"name":"Scripted project"}' | jq -er .id)
+for type in email database calendar; do
+  curl --fail-with-body -sS "$api/workspaces/$workspace/studios" \
+    -H 'Content-Type: application/json' -d "{\"type\":\"$type\"}"
+  curl --fail-with-body -sS -X POST "$api/workspaces/$workspace/studios/$type/start"
+done
+```
+
+Each studio is created with starter data. Connect agents to the `endpoint`
+returned by its start request. Start/stop requests are idempotent and report only
+listeners owned by this API process.
+
+To create a **custom empty database** instead of database starter data, use a
+workspace without a configured database and supply its model:
+
+```sh
+workspace=$(curl --fail-with-body -sS "$api/workspaces" \
+  -H 'Content-Type: application/json' -d '{"name":"Custom database"}' | jq -er .id)
+db="$api/workspaces/$workspace/database"
+
+curl --fail-with-body -sS "$db" -H 'Content-Type: application/json' -d '{
+  "tables":[{
+    "id":"companies","name":"companies","label":"Companies",
+    "fields":[{"id":"company_name","name":"name","label":"Name","type":"text","required":true}]
+  }]
+}'
+curl --fail-with-body -sS "$db/tables/companies/records" \
+  -H 'Content-Type: application/json' -d '{"values":{"name":"Northstar Labs"}}'
+curl --fail-with-body -sS -X POST "$db/start"
+```
+
+Omit `tables` (send `{}`) when creating a database to get starter data instead.
+Each workspace supports one studio of each type; create more workspaces for
+additional simulated services.
+
+Available routes:
+
+| Method | Route (relative to `/api`) | Purpose |
+| --- | --- | --- |
+| GET / POST | `/workspaces` | List / create workspaces |
+| GET / PUT / DELETE | `/workspaces/{workspaceId}` | Read / rename / delete workspace |
+| POST | `/workspaces/{workspaceId}/select` | Set workspace for next desktop launch |
+| GET / PUT | `/settings` | Read / replace appearance and motion preferences |
+| GET | `/workspaces/{workspaceId}/executions` | Read agent call history (`limit`: 1–1000) |
+| GET / POST | `/workspaces/{workspaceId}/studios` | List / create studios with starter data |
+| GET | `/workspaces/{workspaceId}/studios/{type}` | Studio configuration and listener status |
+| POST | `/workspaces/{workspaceId}/studios/{type}/start` | Start MCP listener |
+| POST | `/workspaces/{workspaceId}/studios/{type}/stop` | Stop MCP listener |
+| POST | `/workspaces/{workspaceId}/studios/{type}/reset` | Replace studio data with starter fixtures |
+| GET / PUT | `/workspaces/{workspaceId}/email/profile` | Read / replace mailbox owner |
+| GET / POST | `/workspaces/{workspaceId}/email/folders` | List / create mailbox folders |
+| GET / DELETE | `/workspaces/{workspaceId}/email/folders/by-name?name={name}` | Read / delete empty custom folder |
+| GET / POST | `/workspaces/{workspaceId}/email/contacts` | Search / create contacts |
+| GET / PUT / DELETE | `/workspaces/{workspaceId}/email/contacts/by-email?email={email}` | Read / replace / delete contact |
+| GET / POST | `/workspaces/{workspaceId}/email/messages` | Search / create simulated messages |
+| GET / PUT / DELETE | `/workspaces/{workspaceId}/email/messages/{id}` | Read / replace / delete message |
+| GET | `/workspaces/{workspaceId}/calendar` | Read complete calendar |
+| GET / PUT | `/workspaces/{workspaceId}/calendar/profile` | Read / replace owner, working hours and clock |
+| GET / POST | `/workspaces/{workspaceId}/calendar/people` | List / create participants |
+| GET / PUT / DELETE | `/workspaces/{workspaceId}/calendar/people/{id}` | Read / replace / delete participant |
+| GET / POST | `/workspaces/{workspaceId}/calendar/events` | Search / create events |
+| GET / PUT / DELETE | `/workspaces/{workspaceId}/calendar/events/{id}` | Read / replace / delete event |
+| GET / POST | `/workspaces/{workspaceId}/database` | Status / create database |
+| GET / PUT | `/workspaces/{workspaceId}/database/model` | Read / replace schema |
+| GET / POST | `/workspaces/{workspaceId}/database/tables/{table}/records` | List / create records |
+| GET / PUT / DELETE | `/workspaces/{workspaceId}/database/tables/{table}/records/{id}` | Read / replace / delete record |
+| POST | `/workspaces/{workspaceId}/database/start` | Database-only alias for start |
+| POST | `/workspaces/{workspaceId}/database/stop` | Database-only alias for stop |
+
+`type` is `email`, `database` or `calendar`. Studio resets are destructive and
+preserve only execution history. Workspace deletion stops this process's
+listeners and deletes all workspace data, including history. Creating or
+selecting a workspace changes the workspace opened on the next desktop launch.
+
+Email searches accept `query`, `folder` and `limit` (1–100). Contact searches
+accept `query`. Folder names and contact email addresses are query parameters
+so names containing `/` remain usable; URL-encode these values.
+Calendar event searches accept `from`, `to`, `query`,
+`participant` and `includeCancelled` (false by default). Date/time values use
+ISO 8601 offsets and are stored in UTC; working hours use `HH:mm`, and time zones
+use IANA names such as `Europe/Warsaw`. Calendar email changes update event
+participants, and participants organizing events cannot be deleted until those
+events are reassigned or removed. Email messages and calendar events are
+simulated; no email or invitations are sent.
+
+Record POST/PUT bodies are `{"values":{...}}`; PUT replaces all values.
+IDs are generated on creation. Create relation targets first and use their
+returned IDs as relation values. Supported field types are `text`, `email`,
+`number`, `boolean`, `date`, and `relation` (with `relationTo` set to a table
+name). Existing limits apply: 12 tables, 20 fields per table, 500 records per
+table. Schema updates preserve records and reject incompatible changes; deleting
+a referenced record returns a conflict rather than breaking relationships.
+
+Creates return **201** with a `Location` header, deletes **204**, invalid input
+**400**, missing resources **404**, and conflicting operations **409**. Errors
+use Problem Details JSON. This local scripting API has no remote authentication
+or browser/CORS access; requests with an `Origin` header are rejected. Do not
+expose it through a network proxy.
+
+The OpenAPI specification is at `http://127.0.0.1:5150/openapi/v1.json`.
+Requests for every endpoint are included in
+[Application.http](src/Mockarium.Api/Application.http),
+[Email.http](src/Mockarium.Api/Email.http),
+[Calendar.http](src/Mockarium.Api/Calendar.http), and
+[Mockarium.Api.http](src/Mockarium.Api/Mockarium.Api.http) (Database).
+
 ## Data and migration
 
 The .NET application stores its SQLite database under

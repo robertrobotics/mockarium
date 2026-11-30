@@ -1,0 +1,86 @@
+@baseUrl = http://127.0.0.1:5150
+@workspaceId = replace-with-created-workspace-id
+@messageId = replace-with-created-message-id
+@email = sam@example.test
+@folder = Scripted
+
+### First create an email studio with POST /api/workspaces/{workspaceId}/studios
+### Get mailbox owner
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/email/profile
+
+### Replace mailbox owner
+PUT {{baseUrl}}/api/workspaces/{{workspaceId}}/email/profile
+Content-Type: application/json
+
+{"name":"Alex Script","email":"alex.script@example.test"}
+
+### List folders
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/email/folders
+
+### Create custom folder
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/email/folders
+Content-Type: application/json
+
+{"name":"{{folder}}"}
+
+### Get folder
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/email/folders/by-name?name={{folder}}
+
+### Search contacts
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/email/contacts?query=Sam
+
+### Create contact
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/email/contacts
+Content-Type: application/json
+
+{"name":"Sam","email":"{{email}}","company":"Simulated company"}
+
+### Get contact
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/email/contacts/by-email?email={{email}}
+
+### Replace contact
+PUT {{baseUrl}}/api/workspaces/{{workspaceId}}/email/contacts/by-email?email={{email}}
+Content-Type: application/json
+
+{"name":"Sam Rivera","email":"{{email}}","company":"Simulated company"}
+
+### Create simulated message (no real email is sent)
+POST {{baseUrl}}/api/workspaces/{{workspaceId}}/email/messages
+Content-Type: application/json
+
+{
+  "folder":"{{folder}}","fromName":"Alex Script","fromEmail":"alex.script@example.test",
+  "toEmail":"{{email}}","subject":"Scripted message","body":"Created by REST.",
+  "sentAt":"2026-11-30T11:00:00+01:00"
+}
+
+### Search messages
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/email/messages?folder={{folder}}&query=Scripted&limit=100
+
+### Read message
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/email/messages/{{messageId}}
+
+### Replace full message
+PUT {{baseUrl}}/api/workspaces/{{workspaceId}}/email/messages/{{messageId}}
+Content-Type: application/json
+
+{
+  "folder":"Archive","fromName":"Alex Script","fromEmail":"alex.script@example.test",
+  "toEmail":"{{email}}","subject":"Updated message","body":"Replaced by REST.",
+  "sentAt":"2026-11-30T11:00:00+01:00","parentEmailId":null
+}
+
+### Delete message
+DELETE {{baseUrl}}/api/workspaces/{{workspaceId}}/email/messages/{{messageId}}
+
+### Delete contact
+DELETE {{baseUrl}}/api/workspaces/{{workspaceId}}/email/contacts/by-email?email={{email}}
+
+### Delete empty custom folder
+DELETE {{baseUrl}}/api/workspaces/{{workspaceId}}/email/folders/by-name?name={{folder}}
+
+### Standard folders cannot be deleted (409)
+DELETE {{baseUrl}}/api/workspaces/{{workspaceId}}/email/folders/by-name?name=Inbox
+
+### Missing message (404)
+GET {{baseUrl}}/api/workspaces/{{workspaceId}}/email/messages/missing

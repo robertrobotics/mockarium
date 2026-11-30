@@ -32,6 +32,67 @@ public static class HeadlessAppBuilder
 public sealed class DesktopUiTests
 {
     [Fact]
+    public async Task OverviewShowsApplicationRestApiInstructionsBeforeAndAfterWorkspaceCreation()
+    {
+        using var session = HeadlessUnitTestSession.StartNew(typeof(HeadlessAppBuilder));
+        await session.Dispatch(async () =>
+        {
+            var store = new MockariumStore(":memory:");
+            await using var shell = new DesktopViewModel(store, new McpRuntime(store, NullLoggerFactory.Instance),
+                new TestPlatform(), NullLoggerFactory.Instance);
+            var window = new MainWindow { Width = 1200, Height = 800 };
+            window.Initialize(shell);
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+
+            var view = window.GetVisualDescendants().OfType<OverviewView>().Single();
+            var instructions = view.FindControl<Expander>("RestApiInformation")!;
+            Assert.True(instructions.IsEffectivelyVisible);
+            Assert.False(shell.HasWorkspace);
+            Assert.Equal("REST API available - automate Mockarium",
+                ControlAutomationPeer.CreatePeerForElement(instructions)!.GetName());
+            instructions.GetVisualDescendants().OfType<ToggleButton>().Single().Focus();
+            window.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+            window.KeyRelease(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(instructions.IsExpanded);
+            var command = instructions.GetVisualDescendants().OfType<TextBox>()
+                .Single(input => ControlAutomationPeer.CreatePeerForElement(input)?.GetName() == "REST API startup command");
+            Assert.True(command.IsEffectivelyVisible);
+            Assert.True(command.IsReadOnly);
+            Assert.Equal("dotnet run --project src/Mockarium.Api -- --Port 5150", command.Text);
+            Assert.Contains(instructions.GetVisualDescendants().OfType<TextBlock>(),
+                text => text.Text?.Contains("not started automatically") == true);
+            Assert.Contains(instructions.GetVisualDescendants().OfType<TextBlock>(),
+                text => text.Text?.Contains("Email, Database and Calendar") == true);
+            SaveFrame(window, "overview-rest-api");
+            var dayBackground = ((ISolidColorBrush)instructions.Background!).Color;
+            Click(window, window.FindControl<ToggleButton>("AppearanceSwitch")!);
+            Dispatcher.UIThread.RunJobs();
+            Assert.NotEqual(dayBackground, ((ISolidColorBrush)instructions.Background!).Color);
+            window.Width = window.MinWidth;
+            window.Height = window.MinHeight;
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(command.IsEffectivelyVisible);
+            SaveFrame(window, "overview-rest-api-night");
+
+            shell.WorkspaceName = "REST setup";
+            shell.CreateWorkspaceCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(shell.HasWorkspace);
+            Assert.True(instructions.IsEffectivelyVisible);
+            Click(window, window.FindControl<Button>("DatabaseNavigationButton")!);
+            Dispatcher.UIThread.RunJobs();
+            var studioHeader = window.GetVisualDescendants().OfType<DatabaseStudioView>().Single()
+                .GetVisualDescendants().OfType<StudioHeader>().Single();
+            Assert.Null(studioHeader.FindControl<Expander>("RestApiInformation"));
+
+            window.Close();
+            return true;
+        }, CancellationToken.None);
+    }
+
+    [Fact]
     public async Task SearchableWorkspacePickerKeepsTheCurrentDraftUntilSwitchIsConfirmed()
     {
         using var session = HeadlessUnitTestSession.StartNew(typeof(HeadlessAppBuilder));
